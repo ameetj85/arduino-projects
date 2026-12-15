@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" font-family="Arial, Helvetica, sans-serif">
+  <title>Arduino Nano Weather Clock - Breadboard Wiring</title>
+  <defs>
+    <pattern id="holes" x="90" y="170" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect x="7" y="7" width="6" height="6" rx="1" fill="#6b6b6b"/>
+    </pattern>
+    <pattern id="grille" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="6" height="6" rx="1" fill="#2a7cb8"/>
+    </pattern>
+    <style>
+      .w{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+      .red{stroke:#d62828}.blk{stroke:#222}.grn{stroke:#1a9e3a}.blu{stroke:#1e6fd9}.org{stroke:#f08c00}
+      .dr{fill:#d62828}.db{fill:#222}.dg{fill:#1a9e3a}.du{fill:#1e6fd9}.do{fill:#f08c00}
+      .pin{font-size:7.5px;fill:#fff;text-anchor:middle;font-weight:bold}
+      .lbl{font-size:10px;fill:#444}
+      .th{font-size:12px;font-weight:bold;fill:#222}
+      .td{font-size:12px;fill:#222}
+      .sec{font-size:12.5px;font-weight:bold;fill:#1f4e8c}
+      .note{font-size:12.5px;fill:#222}
+    </style>
+  </defs>
+
+  <rect width="1400" height="1000" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="60" y="42" font-size="24" font-weight="bold" fill="#111">Arduino Nano Weather Clock: Breadboard Wiring</text>
+  <text x="60" y="68" font-size="14" fill="#555">DHT11 on D2 · DS3231 RTC on I²C (A4/A5) · GME12864 1.3" SSD1306 OLED on I²C (A4/A5) · powered by USB 5 V</text>
+
+  <!-- ================= BREADBOARD ================= -->
+  <rect x="60" y="95" width="960" height="390" rx="8" fill="#f3f0e6" stroke="#cfc8b4" stroke-width="2"/>
+  <!-- center channel -->
+  <rect x="60" y="276" width="960" height="28" fill="#e2ddcc"/>
+  <!-- rail stripes -->
+  <line x1="90" y1="108" x2="990" y2="108" stroke="#d62828" stroke-width="2"/>
+  <line x1="90" y1="152" x2="990" y2="152" stroke="#1e6fd9" stroke-width="2"/>
+  <line x1="90" y1="428" x2="990" y2="428" stroke="#d62828" stroke-width="2"/>
+  <line x1="90" y1="472" x2="990" y2="472" stroke="#1e6fd9" stroke-width="2"/>
+  <!-- holes -->
+  <rect x="90" y="110" width="900" height="40" fill="url(#holes)"/>
+  <rect x="90" y="170" width="900" height="100" fill="url(#holes)"/>
+  <rect x="90" y="310" width="900" height="100" fill="url(#holes)"/>
+  <rect x="90" y="430" width="900" height="40" fill="url(#holes)"/>
+  <!-- rail labels -->
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <text x="76" y="125" fill="#d62828">+</text>
+    <text x="76" y="145" fill="#1e6fd9">–</text>
+    <text x="76" y="445" fill="#d62828">+</text>
+    <text x="76" y="465" fill="#1e6fd9">–</text>
+  </g>
+  <!-- row labels -->
+  <g class="lbl" text-anchor="middle" font-weight="bold">
+    <text x="78" y="184">a</text><text x="78" y="204">b</text><text x="78" y="224">c</text><text x="78" y="244">d</text><text x="78" y="264">e</text>
+    <text x="78" y="324">f</text><text x="78" y="344">g</text><text x="78" y="364">h</text><text x="78" y="384">i</text><text x="78" y="404">j</text>
+  </g>
+  <!-- column numbers -->
+  <g font-size="9" fill="#777" text-anchor="middle">
+    <text x="180" y="166">5</text><text x="280" y="166">10</text><text x="380" y="166">15</text><text x="480" y="166">20</text>
+    <text x="580" y="166">25</text><text x="780" y="166">35</text><text x="880" y="166">40</text><text x="980" y="166">45</text>
+  </g>
+  <text x="1000" y="292" font-size="9" fill="#999" text-anchor="end">center channel</text>
+
+  <!-- ================= ARDUINO NANO (rows d & h, cols 6-20) ================= -->
+  <rect x="158" y="281" width="36" height="38" rx="2" fill="#c0c0c0" stroke="#888"/>
+  <text x="176" y="337" font-size="8" fill="#555" text-anchor="middle">USB</text>
+  <rect x="186" y="228" width="308" height="144" rx="5" fill="#1d5fa8" stroke="#0f3d70" stroke-width="2"/>
+  <rect x="300" y="276" width="48" height="48" fill="#1b1b1b"/>
+  <text x="324" y="303" font-size="6.5" fill="#ccc" text-anchor="middle">ATmega</text>
+  <text x="324" y="311" font-size="6.5" fill="#ccc" text-anchor="middle">328P</text>
+  <text x="420" y="298" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">ARDUINO</text>
+  <text x="420" y="313" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">NANO</text>
+  <!-- pin pads -->
+  <g fill="#d9a520" stroke="#8a6a10" stroke-width="1">
+    <circle cx="200" cy="240" r="5"/><circle cx="220" cy="240" r="5"/><circle cx="240" cy="240" r="5"/><circle cx="260" cy="240" r="5"/><circle cx="280" cy="240" r="5"/>
+    <circle cx="300" cy="240" r="5"/><circle cx="320" cy="240" r="5"/><circle cx="340" cy="240" r="5"/><circle cx="360" cy="240" r="5"/><circle cx="380" cy="240" r="5"/>
+    <circle cx="400" cy="240" r="5"/><circle cx="420" cy="240" r="5"/><circle cx="440" cy="240" r="5"/><circle cx="460" cy="240" r="5"/><circle cx="480" cy="240" r="5"/>
+    <circle cx="200" cy="360" r="5"/><circle cx="220" cy="360" r="5"/><circle cx="240" cy="360" r="5"/><circle cx="260" cy="360" r="5"/><circle cx="280" cy="360" r="5"/>
+    <circle cx="300" cy="360" r="5"/><circle cx="320" cy="360" r="5"/><circle cx="340" cy="360" r="5"/><circle cx="360" cy="360" r="5"/><circle cx="380" cy="360" r="5"/>
+    <circle cx="400" cy="360" r="5"/><circle cx="420" cy="360" r="5"/><circle cx="440" cy="360" r="5"/><circle cx="460" cy="360" r="5"/><circle cx="480" cy="360" r="5"/>
+  </g>
+  <!-- used pins highlighted -->
+  <g fill="none" stroke="#ffeb3b" stroke-width="2.5">
+    <circle cx="400" cy="240" r="8"/>
+    <circle cx="340" cy="360" r="8"/><circle cx="360" cy="360" r="8"/><circle cx="420" cy="360" r="8"/><circle cx="460" cy="360" r="8"/>
+  </g>
+  <!-- pin labels: top row (row d) -->
+  <g class="pin">
+    <text x="200" y="258">D12</text><text x="220" y="258">D11</text><text x="240" y="258">D10</text><text x="260" y="258">D9</text><text x="280" y="258">D8</text>
+    <text x="300" y="258">D7</text><text x="320" y="258">D6</text><text x="340" y="258">D5</text><text x="360" y="258">D4</text><text x="380" y="258">D3</text>
+    <text x="400" y="258" fill="#ffeb3b">D2</text><text x="420" y="258">GND</text><text x="440" y="258">RST</text><text x="460" y="258">RX0</text><text x="480" y="258">TX1</text>
+  </g>
+  <!-- pin labels: bottom row (row h) -->
+  <g class="pin">
+    <text x="200" y="349">D13</text><text x="220" y="349">3V3</text><text x="240" y="349">REF</text><text x="260" y="349">A0</text><text x="280" y="349">A1</text>
+    <text x="300" y="349">A2</text><text x="320" y="349">A3</text><text x="340" y="349" fill="#ffeb3b">A4</text><text x="360" y="349" fill="#ffeb3b">A5</text><text x="380" y="349">A6</text>
+    <text x="400" y="349">A7</text><text x="420" y="349" fill="#ffeb3b">5V</text><text x="440" y="349">RST</text><text x="460" y="349" fill="#ffeb3b">GND</text><text x="480" y="349">VIN</text>
+  </g>
+
+  <!-- ================= DHT11 3-pin module (pins in row e, cols 30-32) ================= -->
+  <g stroke="#999" stroke-width="2">
+    <line x1="680" y1="260" x2="680" y2="268"/><line x1="700" y1="260" x2="700" y2="268"/><line x1="720" y1="260" x2="720" y2="268"/>
+  </g>
+  <g fill="#c9a227"><circle cx="680" cy="260" r="3.5"/><circle cx="700" cy="260" r="3.5"/><circle cx="720" cy="260" r="3.5"/></g>
+  <rect x="660" y="267" width="80" height="112" rx="4" fill="#2b2b2b" stroke="#111" stroke-width="2"/>
+  <g font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">
+    <text x="680" y="282">S</text><text x="700" y="282">+</text><text x="720" y="282">–</text>
+  </g>
+  <rect x="670" y="290" width="60" height="78" rx="3" fill="#4aa3df" stroke="#1f6fa8" stroke-width="1.5"/>
+  <rect x="674" y="294" width="52" height="70" fill="url(#grille)"/>
+  <rect x="748" y="296" width="104" height="52" rx="4" fill="#fff" stroke="#bbb"/>
+  <text x="800" y="313" font-size="13" font-weight="bold" fill="#1f6fa8" text-anchor="middle">DHT11 module</text>
+  <text x="800" y="327" font-size="9" fill="#555" text-anchor="middle">3-pin: S · + · –</text>
+  <text x="800" y="340" font-size="9" fill="#555" text-anchor="middle">pull-up built in</text>
+
+  <!-- ================= OLED MODULE ================= -->
+  <rect x="300" y="545" width="240" height="190" rx="8" fill="#1f3b73" stroke="#0f2247" stroke-width="2"/>
+  <g fill="#d9a520" stroke="#8a6a10"><rect x="385" y="555" width="10" height="10"/><rect x="405" y="555" width="10" height="10"/><rect x="425" y="555" width="10" height="10"/><rect x="445" y="555" width="10" height="10"/></g>
+  <g class="pin" font-size="8.5"><text x="390" y="580">GND</text><text x="410" y="580">VCC</text><text x="430" y="580">SCL</text><text x="450" y="580">SDA</text></g>
+  <rect x="312" y="588" width="216" height="118" rx="3" fill="#333"/>
+  <rect x="315" y="592" width="210" height="110" fill="#05070a"/>
+  <g fill="#cfe8ff">
+    <text x="321" y="607" font-size="10.5" font-family="Courier New, monospace">Mon, Dec 14 2026</text>
+    <text x="520" y="607" font-size="10.5" font-family="Courier New, monospace" text-anchor="end">EST</text>
+    <rect x="318" y="612" width="204" height="1.5"/>
+    <text x="408" y="651" font-size="32" font-weight="bold" text-anchor="middle">3:45:12</text>
+    <text x="474" y="651" font-size="11" font-family="Courier New, monospace">PM</text>
+    <rect x="318" y="661" width="204" height="1.5"/>
+    <text x="320" y="694" font-size="19" font-weight="bold">72.5°F</text>
+    <text x="520" y="694" font-size="19" font-weight="bold" text-anchor="end">45% RH</text>
+  </g>
+  <text x="420" y="720" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">GME12864 1.3" OLED (SSD1306)</text>
+  <text x="420" y="731" font-size="9" fill="#cfd8e8" text-anchor="middle">I²C address 0x3C · 128×64</text>
+
+  <!-- ================= DS3231 MODULE (ZS-042) ================= -->
+  <rect x="640" y="545" width="220" height="190" rx="6" fill="#1f7a6b" stroke="#0f4d43" stroke-width="2"/>
+  <g fill="#d9a520" stroke="#8a6a10">
+    <rect x="695" y="555" width="10" height="10"/><rect x="715" y="555" width="10" height="10"/><rect x="735" y="555" width="10" height="10"/>
+    <rect x="755" y="555" width="10" height="10"/><rect x="775" y="555" width="10" height="10"/><rect x="795" y="555" width="10" height="10"/>
+  </g>
+  <g class="pin" font-size="8"><text x="700" y="580">32K</text><text x="720" y="580">SQW</text><text x="740" y="580">SCL</text><text x="760" y="580">SDA</text><text x="780" y="580">VCC</text><text x="800" y="580">GND</text></g>
+  <text x="710" y="592" font-size="7" fill="#bfe3dc" text-anchor="middle">(not used)</text>
+  <rect x="660" y="604" width="66" height="42" rx="2" fill="#1b1b1b"/>
+  <text x="693" y="629" font-size="10" font-weight="bold" fill="#ddd" text-anchor="middle">DS3231</text>
+  <rect x="664" y="656" width="40" height="24" rx="2" fill="#1b1b1b"/>
+  <text x="684" y="671" font-size="6.5" fill="#ccc" text-anchor="middle">AT24C32</text>
+  <circle cx="800" cy="655" r="46" fill="#cfd3d6" stroke="#8a8f93" stroke-width="2"/>
+  <circle cx="800" cy="655" r="38" fill="none" stroke="#a9aeb2"/>
+  <text x="800" y="652" font-size="12" font-weight="bold" fill="#555" text-anchor="middle">CR2032</text>
+  <text x="800" y="667" font-size="9" fill="#666" text-anchor="middle">backup cell</text>
+  <text x="750" y="720" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">DS3231 RTC module (ZS-042)</text>
+  <text x="750" y="731" font-size="9" fill="#cfe8e2" text-anchor="middle">I²C 0x68 (EEPROM 0x57)</text>
+
+  <!-- ================= WIRES ================= -->
+  <!-- rail bridges: top rails linked to bottom rails -->
+  <path class="w red" d="M100,120 L100,440"/>
+  <path class="w blk" d="M120,140 L120,460"/>
+  <!-- Nano power -->
+  <path class="w red" d="M420,400 L420,440"/>
+  <path class="w blk" d="M460,400 L460,460"/>
+  <!-- DHT11 power -->
+  <path class="w red" d="M700,180 L700,120"/>
+  <path class="w blk" d="M720,180 L720,140"/>
+  <!-- DHT11 S -> D2 -->
+  <path class="w grn" d="M400,220 C430,188 650,188 680,220"/>
+  <!-- OLED -->
+  <path class="w blk" d="M500,460 C500,510 390,505 390,560"/>
+  <path class="w red" d="M520,440 C520,500 410,500 410,560"/>
+  <path class="w org" d="M360,380 C330,490 430,480 430,560"/>
+  <path class="w blu" d="M340,380 C300,480 450,470 450,560"/>
+  <!-- DS3231 -->
+  <path class="w org" d="M360,400 C400,490 740,470 740,560"/>
+  <path class="w blu" d="M340,400 C380,500 760,470 760,560"/>
+  <path class="w red" d="M880,440 C880,500 780,500 780,560"/>
+  <path class="w blk" d="M920,460 C920,510 800,505 800,560"/>
+  <!-- wire end plugs -->
+  <g stroke="#fff" stroke-width="1.2">
+    <circle class="dr" cx="100" cy="120" r="4"/><circle class="dr" cx="100" cy="440" r="4"/>
+    <circle class="db" cx="120" cy="140" r="4"/><circle class="db" cx="120" cy="460" r="4"/>
+    <circle class="dr" cx="420" cy="400" r="4"/><circle class="dr" cx="420" cy="440" r="4"/>
+    <circle class="db" cx="460" cy="400" r="4"/><circle class="db" cx="460" cy="460" r="4"/>
+    <circle class="dr" cx="700" cy="180" r="4"/><circle class="dr" cx="700" cy="120" r="4"/>
+    <circle class="db" cx="720" cy="180" r="4"/><circle class="db" cx="720" cy="140" r="4"/>
+    <circle class="dg" cx="400" cy="220" r="4"/><circle class="dg" cx="680" cy="220" r="4"/>
+    <circle class="db" cx="500" cy="460" r="4"/><circle class="dr" cx="520" cy="440" r="4"/>
+    <circle class="do" cx="360" cy="380" r="4"/><circle class="du" cx="340" cy="380" r="4"/>
+    <circle class="do" cx="360" cy="400" r="4"/><circle class="du" cx="340" cy="400" r="4"/>
+    <circle class="dr" cx="880" cy="440" r="4"/><circle class="db" cx="920" cy="460" r="4"/>
+  </g>
+
+
+  <!-- ================= CONNECTION TABLE ================= -->
+  <rect x="1045" y="95" width="340" height="665" rx="8" fill="#f7f8fa" stroke="#cfd4da"/>
+  <text x="1060" y="122" font-size="17" font-weight="bold" fill="#111">Connections</text>
+  <text class="th" x="1060" y="146">Component pin</text>
+  <text class="th" x="1225" y="146">Connects to</text>
+  <line x1="1058" y1="152" x2="1372" y2="152" stroke="#bbb"/>
+
+  <text class="sec" x="1060" y="172">Power</text>
+  <text class="td" x="1060" y="191">Nano 5V</text><text class="td" x="1225" y="191">+ rail (red)</text>
+  <text class="td" x="1060" y="209">Nano GND</text><text class="td" x="1225" y="209">– rail (blue)</text>
+  <text class="td" x="1060" y="227">Top ↔ bottom rails</text><text class="td" x="1225" y="227">jumpers, cols 1–2</text>
+
+  <text class="sec" x="1060" y="252">DHT11 3-pin module</text>
+  <text class="td" x="1060" y="271">S  (signal)</text><text class="td" x="1225" y="271">D2</text>
+  <text class="td" x="1060" y="289">+  (VCC)</text><text class="td" x="1225" y="289">+5 V</text>
+  <text class="td" x="1060" y="307">–  (GND)</text><text class="td" x="1225" y="307">GND</text>
+  <text class="td" x="1060" y="325">Pull-up resistor</text><text class="td" x="1225" y="325" fill="#888">on module, none</text>
+  <text class="td" x="1060" y="343"> </text><text class="td" x="1225" y="343" fill="#888">needed</text>
+
+  <text class="sec" x="1060" y="368">GME12864 1.3" OLED</text>
+  <text class="td" x="1060" y="387">GND</text><text class="td" x="1225" y="387">GND</text>
+  <text class="td" x="1060" y="405">VCC</text><text class="td" x="1225" y="405">+5 V</text>
+  <text class="td" x="1060" y="423">SCL</text><text class="td" x="1225" y="423">A5</text>
+  <text class="td" x="1060" y="441">SDA</text><text class="td" x="1225" y="441">A4</text>
+
+  <text class="sec" x="1060" y="466">DS3231 RTC (ZS-042)</text>
+  <text class="td" x="1060" y="485">VCC</text><text class="td" x="1225" y="485">+5 V</text>
+  <text class="td" x="1060" y="503">GND</text><text class="td" x="1225" y="503">GND</text>
+  <text class="td" x="1060" y="521">SCL</text><text class="td" x="1225" y="521">A5</text>
+  <text class="td" x="1060" y="539">SDA</text><text class="td" x="1225" y="539">A4</text>
+  <text class="td" x="1060" y="557">32K, SQW</text><text class="td" x="1225" y="557" fill="#888">not connected</text>
+
+  <line x1="1058" y1="575" x2="1372" y2="575" stroke="#bbb"/>
+  <text class="th" x="1060" y="597">Wire colors</text>
+  <g>
+    <line x1="1062" y1="615" x2="1092" y2="615" class="w red"/><text class="td" x="1100" y="619">+5 V</text>
+    <line x1="1222" y1="615" x2="1252" y2="615" class="w blk"/><text class="td" x="1260" y="619">GND</text>
+    <line x1="1062" y1="638" x2="1092" y2="638" class="w blu"/><text class="td" x="1100" y="642">SDA (A4)</text>
+    <line x1="1222" y1="638" x2="1252" y2="638" class="w org"/><text class="td" x="1260" y="642">SCL (A5)</text>
+    <line x1="1062" y1="661" x2="1092" y2="661" class="w grn"/><text class="td" x="1100" y="665">DHT11 DATA (D2)</text>
+  </g>
+  <circle cx="1077" cy="686" r="8" fill="none" stroke="#e0c000" stroke-width="2.5"/>
+  <text class="td" x="1100" y="690">Nano pins in use</text>
+  <circle cx="1077" cy="712" r="4" fill="#d62828" stroke="#fff"/>
+  <text class="td" x="1100" y="716">Wire end, plugs into that hole</text>
+  <text class="td" x="1060" y="744" fill="#555">Breadboard: rows a–j, columns 1–45</text>
+
+  <!-- ================= PARTS & NOTES ================= -->
+  <line x1="60" y1="775" x2="1385" y2="775" stroke="#ddd"/>
+  <text x="60" y="802" font-size="16" font-weight="bold" fill="#111">Parts</text>
+  <g class="note">
+    <text x="60" y="826">• Arduino Nano (ATmega328P, 5 V)</text>
+    <text x="60" y="846">• DHT11 3-pin module (S, +, –)</text>
+    <text x="60" y="866">• DS3231 RTC module (ZS-042) + CR2032</text>
+    <text x="60" y="886">• GME12864 1.3" 128×64 I²C OLED (SSD1306)</text>
+    <text x="60" y="906">• Full-size breadboard + jumper wires</text>
+    <text x="60" y="926">• USB cable for power and programming</text>
+  </g>
+
+  <text x="420" y="802" font-size="16" font-weight="bold" fill="#111">Notes</text>
+  <g class="note">
+    <text x="420" y="826">1. Wire by the silkscreen labels. Some 1.3" OLEDs are VCC-GND-SCL-SDA, not GND-VCC-SCL-SDA. Swapping VCC and GND can destroy the display.</text>
+    <text x="420" y="846">2. Nano pin rows are shown with USB on the left. If your Nano's labels sit on the other side, follow the labels, not the picture.</text>
+    <text x="420" y="866">3. DHT11 module pin order varies (S + –, or + S –, etc.). Wire by the printed labels: S → D2, + → 5 V, – → GND. No extra resistor needed.</text>
+    <text x="420" y="886">4. The OLED and DS3231 share the I²C bus: SDA = A4, SCL = A5. Both modules already have pull-up resistors, so you don't need extra ones.</text>
+    <text x="420" y="906">5. The ZS-042 charges its cell. With a non-rechargeable CR2032, remove the charging diode or 200 Ω resistor, or use an LIR2032.</text>
+    <text x="420" y="926">6. The RTC stores UTC and the sketch shows Eastern time, switching between EST and EDT automatically. To set it, use the Serial Monitor (9600 baud):</text>
+    <text x="440" y="946" font-family="Courier New, monospace" font-weight="bold">SET 2026-12-14 15:30:00</text>
+    <text x="420" y="966">7. Total current draw is about 30–40 mA, so USB power is enough.</text>
+  </g>
+</svg>

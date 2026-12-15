@@ -1,0 +1,3 @@
+# arduino-cli project defaults: Arduino Nano (ATmega328P) clone with CH340 USB chip
+default_fqbn: arduino:avr:nano:cpu=atmega328
+default_port: COM14
