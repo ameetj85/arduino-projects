@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <g id="gnd" stroke="#111" stroke-width="2" fill="none">
+      <line x1="0" y1="0" x2="0" y2="8"/>
+      <line x1="-11" y1="8" x2="11" y2="8"/>
+      <line x1="-7" y1="12" x2="7" y2="12"/>
+      <line x1="-3" y1="16" x2="3" y2="16"/>
+    </g>
+  </defs>
+  <rect width="760" height="660" fill="#fff"/>
+  <text x="20" y="30" font-size="20" font-weight="bold" fill="#111">Morse node - electrical schematic (build two identical nodes)</text>
+  <text x="20" y="50" font-size="12" fill="#444">ESP-WROOM-32 30-pin DevKit (3.3 V logic) | OLED + button + LED + buzzer driver</text>
+
+  <g stroke="#111" stroke-width="2" fill="none" font-size="12">
+    <!-- MCU -->
+    <rect x="60" y="70" width="180" height="490" fill="#eef4ff"/>
+    <text x="150" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#111" stroke="none">ESP32 DevKit (30-pin)</text>
+    <text x="150" y="112" text-anchor="middle" fill="#444" stroke="none">U1 (ESP-WROOM-32)</text>
+
+    <line x1="240" y1="130" x2="490" y2="130"/>
+    <line x1="240" y1="200" x2="490" y2="200"/>
+    <line x1="240" y1="240" x2="490" y2="240"/>
+    <line x1="240" y1="300" x2="380" y2="300"/>
+    <line x1="240" y1="370" x2="310" y2="370"/>
+    <line x1="240" y1="470" x2="310" y2="470"/>
+    <line x1="240" y1="530" x2="270" y2="530"/>
+    <use href="#gnd" x="270" y="530"/>
+
+    <g fill="#111" stroke="none">
+      <text x="232" y="134" text-anchor="end">3V3</text>
+      <text x="232" y="204" text-anchor="end">D21 / GPIO21 (SDA)</text>
+      <text x="232" y="244" text-anchor="end">D22 / GPIO22 (SCL)</text>
+      <text x="232" y="304" text-anchor="end">D25 / GPIO25</text>
+      <text x="232" y="374" text-anchor="end">D26 / GPIO26</text>
+      <text x="232" y="474" text-anchor="end">D27 / GPIO27</text>
+      <text x="232" y="534" text-anchor="end">GND</text>
+    </g>
+
+    <!-- OLED -->
+    <rect x="520" y="100" width="190" height="190" fill="#fff8e6"/>
+    <text x="645" y="150" text-anchor="middle" font-weight="bold" fill="#111" stroke="none">DISP1</text>
+    <text x="645" y="166" text-anchor="middle" fill="#111" stroke="none">GME12864-13</text>
+    <text x="645" y="182" text-anchor="middle" fill="#111" stroke="none">0.96" 128x64 I2C</text>
+    <text x="645" y="198" text-anchor="middle" fill="#444" stroke="none">addr 0x3C</text>
+    <text x="645" y="214" text-anchor="middle" fill="#444" stroke="none" font-size="11">(pull-ups on module)</text>
+    <line x1="490" y1="130" x2="520" y2="130"/>
+    <line x1="490" y1="200" x2="520" y2="200"/>
+    <line x1="490" y1="240" x2="520" y2="240"/>
+    <line x1="490" y1="270" x2="520" y2="270"/>
+    <use href="#gnd" x="490" y="270"/>
+    <g fill="#111" stroke="none">
+      <text x="528" y="134">VCC</text>
+      <text x="528" y="204">SDA</text>
+      <text x="528" y="244">SCL</text>
+      <text x="528" y="274">GND</text>
+    </g>
+
+    <!-- Button SW1 : D2 -> SW -> GND -->
+    <circle cx="380" cy="300" r="3" fill="#111"/>
+    <circle cx="440" cy="300" r="3" fill="#111"/>
+    <line x1="380" y1="300" x2="434" y2="283"/>
+    <line x1="440" y1="300" x2="470" y2="300"/>
+    <use href="#gnd" x="470" y="300"/>
+    <text x="410" y="270" text-anchor="middle" fill="#111" stroke="none">SW1 push button</text>
+    <text x="410" y="318" text-anchor="middle" fill="#444" stroke="none" font-size="11">(INPUT_PULLUP)</text>
+
+    <!-- LED D1 : D3 -> R1 -> LED -> GND -->
+    <rect x="310" y="360" width="60" height="20" fill="#fff"/>
+    <text x="340" y="352" text-anchor="middle" fill="#111" stroke="none">R1 330 ohm</text>
+    <line x1="370" y1="370" x2="410" y2="370"/>
+    <polygon points="410,355 410,385 440,370" fill="#fff"/>
+    <line x1="440" y1="355" x2="440" y2="385"/>
+    <line x1="440" y1="370" x2="470" y2="370"/>
+    <use href="#gnd" x="470" y="370"/>
+    <line x1="424" y1="350" x2="436" y2="338"/>
+    <line x1="434" y1="352" x2="446" y2="340"/>
+    <text x="425" y="410" text-anchor="middle" fill="#111" stroke="none">D1 red LED</text>
+
+    <!-- Buzzer driver : D27 -> R2 -> Q1 base -->
+    <rect x="310" y="460" width="60" height="20" fill="#fff"/>
+    <text x="340" y="452" text-anchor="middle" fill="#111" stroke="none">R2 1k ohm</text>
+    <line x1="370" y1="470" x2="460" y2="470"/>
+    <circle cx="482" cy="470" r="30" fill="#fff"/>
+    <line x1="460" y1="470" x2="474" y2="470"/>
+    <line x1="474" y1="452" x2="474" y2="488" stroke-width="3"/>
+    <line x1="474" y1="462" x2="500" y2="445"/>
+    <line x1="474" y1="478" x2="500" y2="495"/>
+    <polygon points="500,495 489,493 494,486" fill="#111"/>
+    <line x1="500" y1="445" x2="500" y2="440"/>
+    <line x1="500" y1="440" x2="560" y2="440"/>
+    <line x1="500" y1="495" x2="500" y2="520"/>
+    <use href="#gnd" x="500" y="520"/>
+    <text x="440" y="535" text-anchor="middle" fill="#111" stroke="none">Q1 2N3904 NPN</text>
+    <text x="500" y="436" text-anchor="middle" fill="#444" stroke="none" font-size="11">C</text>
+    <text x="518" y="505" fill="#444" stroke="none" font-size="11">E</text>
+    <text x="462" y="464" fill="#444" stroke="none" font-size="11" text-anchor="end">B</text>
+
+    <!-- Buzzer BZ1 -->
+    <circle cx="560" cy="390" r="22" fill="#fff"/>
+    <text x="560" y="396" text-anchor="middle" font-size="18" fill="#111" stroke="none">+</text>
+    <line x1="560" y1="440" x2="560" y2="412"/>
+    <line x1="560" y1="368" x2="560" y2="330"/>
+    <text x="640" y="372" fill="#111" stroke="none">BZ1 passive buzzer</text>
+
+    <!-- Flyback diode D2 across buzzer -->
+    <line x1="560" y1="440" x2="620" y2="440"/>
+    <line x1="620" y1="440" x2="620" y2="402"/>
+    <polygon points="608,402 632,402 620,382" fill="#fff"/>
+    <line x1="608" y1="382" x2="632" y2="382"/>
+    <line x1="620" y1="382" x2="620" y2="330"/>
+    <text x="640" y="396" fill="#111" stroke="none">D2 1N4148</text>
+    <text x="640" y="410" fill="#444" stroke="none" font-size="11">(bar = cathode to 3V3)</text>
+
+    <!-- 3V3 supply for buzzer + diode -->
+    <line x1="560" y1="330" x2="620" y2="330"/>
+    <line x1="590" y1="330" x2="590" y2="318"/>
+    <line x1="574" y1="318" x2="606" y2="318" stroke-width="3"/>
+    <text x="590" y="310" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">3V3</text>
+    <circle cx="560" cy="330" r="3" fill="#111"/>
+    <circle cx="620" cy="330" r="3" fill="#111"/>
+    <circle cx="560" cy="440" r="3" fill="#111"/>
+    <circle cx="620" cy="440" r="3" fill="#111"/>
+  </g>
+
+  <g font-size="12" fill="#222">
+    <text x="20" y="590" font-weight="bold">Notes</text>
+    <text x="20" y="608">1. Button, LED and buzzer driver are all on 3.3 V GPIO; the ESP32 pins are NOT 5 V tolerant.</text>
+    <text x="20" y="624">2. Q1 keeps the buzzer current off the GPIO. D2 absorbs the coil kick from magnetic buzzers (harmless for piezo).</text>
+    <text x="20" y="640">3. Both nodes are wired identically; they talk to each other over ESP-NOW (2.4 GHz), no wire between boards.</text>
+  </g>
+</svg>

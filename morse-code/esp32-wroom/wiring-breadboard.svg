@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1160" width="1000" height="1160" font-family="Arial, Helvetica, sans-serif">
+<rect width="1000" height="1160" fill="#fff"/>
+<text x="20" y="28" font-size="20" font-weight="bold" fill="#111">Morse node - ESP32 (ESP-WROOM-32, 30-pin) breadboard wiring</text>
+<text x="20" y="46" font-size="12" fill="#444">Wire colours: red = 3V3, black = GND, green = SDA (GPIO21), yellow = SCL (GPIO22), orange = GPIO27 (buzzer), blue = GPIO26 (LED), purple = GPIO25 (button)</text>
+<defs>
+<pattern id="hA" x="71" y="161" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="2.4" fill="#4a4a4a"/></pattern>
+<pattern id="hB" x="71" y="287" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="2.4" fill="#4a4a4a"/></pattern>
+<pattern id="hT" x="71" y="101" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="2.4" fill="#4a4a4a"/></pattern>
+<pattern id="hU" x="71" y="401" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="2.4" fill="#4a4a4a"/></pattern>
+</defs>
+<g transform="translate(0,170)">
+<rect x="52" y="90" width="896" height="360" rx="10" fill="#f1e9d6" stroke="#b9ab88" stroke-width="2"/>
+<rect x="62" y="254" width="876" height="30" fill="#ddd2b6"/>
+<rect x="71" y="161" width="864" height="90" fill="url(#hA)"/>
+<rect x="71" y="287" width="864" height="90" fill="url(#hB)"/>
+<rect x="71" y="101" width="864" height="36" fill="url(#hT)"/>
+<rect x="71" y="401" width="864" height="36" fill="url(#hU)"/>
+<line x1="62" y1="99" x2="938" y2="99" stroke="#d32f2f" stroke-width="2"/><line x1="62" y1="139" x2="938" y2="139" stroke="#1976d2" stroke-width="2"/>
+<line x1="62" y1="399" x2="938" y2="399" stroke="#1976d2" stroke-width="2"/><line x1="62" y1="439" x2="938" y2="439" stroke="#d32f2f" stroke-width="2"/>
+<g font-size="11" font-weight="bold" text-anchor="middle"><text x="64" y="114" fill="#d32f2f">+</text><text x="64" y="132" fill="#1976d2">-</text><text x="64" y="414" fill="#1976d2">-</text><text x="64" y="432" fill="#d32f2f">+</text></g>
+<g font-size="10" fill="#777" text-anchor="middle">
+<text x="66" y="173">a</text>
+<text x="66" y="191">b</text>
+<text x="66" y="209">c</text>
+<text x="66" y="227">d</text>
+<text x="66" y="245">e</text>
+<text x="66" y="299">f</text>
+<text x="66" y="317">g</text>
+<text x="66" y="335">h</text>
+<text x="66" y="353">i</text>
+<text x="66" y="371">j</text>
+</g>
+<text x="500" y="457" font-size="10" fill="#8a7d5c" text-anchor="middle">Full-size breadboard: rows a-e and f-j are joined per column, rails run along the top and bottom</text>
+<rect x="95" y="232" width="32" height="40" rx="3" fill="#bbb" stroke="#555"/><text x="104" y="226" font-size="9" fill="#333" text-anchor="middle">USB</text>
+<rect x="125" y="179" width="283" height="180" rx="6" fill="#2b2f36" stroke="#000" stroke-width="2"/>
+<rect x="300" y="222" width="90" height="94" fill="#c9ccd1" stroke="#777"/><text x="345" y="262" text-anchor="middle" font-size="10" font-weight="bold" fill="#222">ESP-WROOM-32</text><text x="345" y="276" text-anchor="middle" font-size="9" fill="#444">(antenna end)</text>
+<text x="200" y="262" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">ESP32 DevKit</text><text x="200" y="278" text-anchor="middle" font-size="10" fill="#ccc">30-pin, pin rows in b and i</text>
+<circle cx="140" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 140 196)" x="140" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">VIN</text>
+<circle cx="158" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 158 196)" x="158" y="196" font-size="9" font-weight="bold" fill="#ddd" dominant-baseline="middle">GND</text>
+<circle cx="176" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 176 196)" x="176" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D13</text>
+<circle cx="194" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 194 196)" x="194" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D12</text>
+<circle cx="212" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 212 196)" x="212" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D14</text>
+<circle cx="230" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 230 196)" x="230" y="196" font-size="9" font-weight="bold" fill="#ffc680" dominant-baseline="middle">D27</text>
+<circle cx="248" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 248 196)" x="248" y="196" font-size="9" font-weight="bold" fill="#9fd0ff" dominant-baseline="middle">D26</text>
+<circle cx="266" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 266 196)" x="266" y="196" font-size="9" font-weight="bold" fill="#e0b3ff" dominant-baseline="middle">D25</text>
+<circle cx="284" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 284 196)" x="284" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D33</text>
+<circle cx="302" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 302 196)" x="302" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D32</text>
+<circle cx="320" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 320 196)" x="320" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D35</text>
+<circle cx="338" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 338 196)" x="338" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D34</text>
+<circle cx="356" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 356 196)" x="356" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">VN</text>
+<circle cx="374" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 374 196)" x="374" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">VP</text>
+<circle cx="392" cy="188" r="3.5" fill="#e8c547"/><text transform="rotate(90 392 196)" x="392" y="196" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">EN</text>
+<circle cx="140" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 140 342)" x="140" y="342" font-size="9" font-weight="bold" fill="#ffb3b3" dominant-baseline="middle">3V3</text>
+<circle cx="158" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 158 342)" x="158" y="342" font-size="9" font-weight="bold" fill="#ddd" dominant-baseline="middle">GND</text>
+<circle cx="176" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 176 342)" x="176" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D15</text>
+<circle cx="194" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 194 342)" x="194" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D2</text>
+<circle cx="212" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 212 342)" x="212" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D4</text>
+<circle cx="230" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 230 342)" x="230" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">RX2</text>
+<circle cx="248" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 248 342)" x="248" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">TX2</text>
+<circle cx="266" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 266 342)" x="266" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D5</text>
+<circle cx="284" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 284 342)" x="284" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D18</text>
+<circle cx="302" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 302 342)" x="302" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D19</text>
+<circle cx="320" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 320 342)" x="320" y="342" font-size="9" font-weight="bold" fill="#b6ffb6" dominant-baseline="middle">D21</text>
+<circle cx="338" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 338 342)" x="338" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">RX0</text>
+<circle cx="356" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 356 342)" x="356" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">TX0</text>
+<circle cx="374" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 374 342)" x="374" y="342" font-size="9" font-weight="bold" fill="#ffe680" dominant-baseline="middle">D22</text>
+<circle cx="392" cy="350" r="3.5" fill="#e8c547"/><text transform="rotate(-90 392 342)" x="392" y="342" font-size="9" font-weight="normal" fill="#fff" dominant-baseline="middle">D23</text>
+<rect x="372" y="-95" width="170" height="180" rx="6" fill="#222" stroke="#000" stroke-width="2"/>
+<rect x="390" y="-78" width="134" height="72" fill="#0a2a4a" stroke="#4a7"/><text x="457" y="-46" text-anchor="middle" font-size="12" fill="#9df">MORSE</text><text x="457" y="-30" text-anchor="middle" font-size="9" fill="#9df">128x64 OLED</text>
+<text x="457" y="14" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">GME12864-13</text><text x="457" y="28" text-anchor="middle" font-size="10" fill="#ccc">0.96" I2C (0x3C)</text>
+<text x="430" y="72" text-anchor="middle" font-size="7" fill="#fff">SDA</text>
+<text x="448" y="72" text-anchor="middle" font-size="7" fill="#fff">SCL</text>
+<text x="466" y="72" text-anchor="middle" font-size="7" fill="#fff">VCC</text>
+<text x="484" y="72" text-anchor="middle" font-size="7" fill="#fff">GND</text>
+<path d="M430,86 V170" fill="none" stroke="#2a9d3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M448,86 V170" fill="none" stroke="#d4a000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M466,86 V170" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M484,86 V170" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M430,242 V395 H320 V368" fill="none" stroke="#2a9d3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M448,242 V385 H374 V368" fill="none" stroke="#d4a000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M466,242 V428" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M484,242 V410" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M140,368 V428" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M158,368 V410" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230,170 V140 H770 V170" fill="none" stroke="#f08c00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M248,170 V150 H610 V188" fill="none" stroke="#1976d2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M266,170 V160 H530 V188" fill="none" stroke="#8e24aa" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M926,110 V428" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M908,128 V410" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M566,332 V410" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M682,224 V128" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M806,242 V410" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M896,188 V110" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M896,332 V428" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M842,242 V296" fill="none" stroke="#f08c00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="430" cy="170" r="3.6" fill="#2a9d3a" stroke="#fff" stroke-width="1"/>
+<circle cx="448" cy="170" r="3.6" fill="#d4a000" stroke="#fff" stroke-width="1"/>
+<circle cx="466" cy="170" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="484" cy="170" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="430" cy="242" r="3.6" fill="#2a9d3a" stroke="#fff" stroke-width="1"/>
+<circle cx="320" cy="368" r="3.6" fill="#2a9d3a" stroke="#fff" stroke-width="1"/>
+<circle cx="448" cy="242" r="3.6" fill="#d4a000" stroke="#fff" stroke-width="1"/>
+<circle cx="374" cy="368" r="3.6" fill="#d4a000" stroke="#fff" stroke-width="1"/>
+<circle cx="466" cy="242" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="466" cy="428" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="484" cy="242" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="484" cy="410" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="140" cy="368" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="140" cy="428" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="158" cy="368" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="158" cy="410" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="230" cy="170" r="3.6" fill="#f08c00" stroke="#fff" stroke-width="1"/>
+<circle cx="770" cy="170" r="3.6" fill="#f08c00" stroke="#fff" stroke-width="1"/>
+<circle cx="248" cy="170" r="3.6" fill="#1976d2" stroke="#fff" stroke-width="1"/>
+<circle cx="610" cy="188" r="3.6" fill="#1976d2" stroke="#fff" stroke-width="1"/>
+<circle cx="266" cy="170" r="3.6" fill="#8e24aa" stroke="#fff" stroke-width="1"/>
+<circle cx="530" cy="188" r="3.6" fill="#8e24aa" stroke="#fff" stroke-width="1"/>
+<circle cx="926" cy="110" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="926" cy="428" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="908" cy="128" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="908" cy="410" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="566" cy="332" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="566" cy="410" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="682" cy="224" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="682" cy="128" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="806" cy="242" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="806" cy="410" r="3.6" fill="#111" stroke="#fff" stroke-width="1"/>
+<circle cx="896" cy="188" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="896" cy="110" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="896" cy="332" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="896" cy="428" r="3.6" fill="#d32f2f" stroke="#fff" stroke-width="1"/>
+<circle cx="842" cy="242" r="3.6" fill="#f08c00" stroke="#fff" stroke-width="1"/>
+<circle cx="842" cy="296" r="3.6" fill="#f08c00" stroke="#fff" stroke-width="1"/>
+<rect x="522" y="236" width="52" height="66" rx="5" fill="#ddd" stroke="#111" stroke-width="2"/><circle cx="548" cy="269" r="15" fill="#555"/>
+<circle cx="530" cy="242" r="3.6" fill="#888"/>
+<circle cx="566" cy="242" r="3.6" fill="#888"/>
+<circle cx="530" cy="296" r="3.6" fill="#888"/>
+<circle cx="566" cy="296" r="3.6" fill="#888"/>
+<text x="525" y="345" text-anchor="middle" font-size="10" fill="#111">SW1 push button</text><text x="525" y="357" text-anchor="middle" font-size="9" fill="#555">GPIO25 to GND</text>
+<line x1="610" y1="206" x2="664" y2="206" stroke="#888" stroke-width="2"/>
+<rect x="622" y="200" width="30" height="12" rx="4" fill="#e8d3a2" stroke="#7a5c1a"/>
+<rect x="628" y="200" width="3" height="12" fill="#f08c00"/>
+<rect x="635" y="200" width="3" height="12" fill="#f08c00"/>
+<rect x="642" y="200" width="3" height="12" fill="#7a3b00"/>
+<text x="637" y="196" text-anchor="middle" font-size="10" fill="#111">R1 330 ohm</text>
+<circle cx="610" cy="206" r="3" fill="#888"/>
+<circle cx="664" cy="206" r="3" fill="#888"/>
+<line x1="770" y1="170" x2="824" y2="170" stroke="#888" stroke-width="2"/>
+<rect x="782" y="164" width="30" height="12" rx="4" fill="#e8d3a2" stroke="#7a5c1a"/>
+<rect x="788" y="164" width="3" height="12" fill="#7a3b00"/>
+<rect x="795" y="164" width="3" height="12" fill="#111"/>
+<rect x="802" y="164" width="3" height="12" fill="#d32f2f"/>
+<text x="797" y="160" text-anchor="middle" font-size="10" fill="#111">R2 1k ohm</text>
+<circle cx="770" cy="170" r="3" fill="#888"/>
+<circle cx="824" cy="170" r="3" fill="#888"/>
+<line x1="664" y1="242" x2="664" y2="262" stroke="#888" stroke-width="2"/><line x1="682" y1="242" x2="682" y2="262" stroke="#888" stroke-width="2"/>
+<circle cx="673" cy="272" r="16" fill="#ff6b6b" stroke="#a00" stroke-width="2"/>
+<circle cx="664" cy="242" r="3" fill="#888"/><circle cx="682" cy="242" r="3" fill="#888"/>
+<text x="673" y="325" text-anchor="middle" font-size="10" fill="#111">D1 red LED</text><text x="673" y="337" text-anchor="middle" font-size="9" fill="#555">long leg (+) to R1</text>
+<text x="656" y="238" text-anchor="end" font-size="9" fill="#555">+</text><text x="690" y="238" font-size="9" fill="#555">-</text>
+<rect x="804" y="194" width="38" height="30" rx="8" fill="#333" stroke="#000" stroke-width="1.5"/>
+<circle cx="806" cy="224" r="3" fill="#888"/><text x="806" y="213" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">E</text>
+<circle cx="824" cy="224" r="3" fill="#888"/><text x="824" y="213" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">B</text>
+<circle cx="842" cy="224" r="3" fill="#888"/><text x="842" y="213" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">C</text>
+<text x="798" y="325" text-anchor="end" font-size="10" fill="#111">Q1 2N3904</text><text x="798" y="337" text-anchor="end" font-size="9" fill="#555">flat face: E-B-C</text>
+<line x1="842" y1="206" x2="896" y2="206" stroke="#888" stroke-width="2"/><rect x="858" y="200" width="22" height="12" rx="3" fill="#f0a050" stroke="#111"/><rect x="874" y="200" width="4" height="12" fill="#111"/>
+<circle cx="842" cy="206" r="3" fill="#888"/><circle cx="896" cy="206" r="3" fill="#888"/><text x="869" y="232" text-anchor="middle" font-size="9" fill="#111">D2 1N4148</text>
+<circle cx="869" cy="360" r="30" fill="#333" stroke="#000" stroke-width="2"/><circle cx="869" cy="360" r="5" fill="#111"/>
+<text x="869" y="385" text-anchor="middle" font-size="10" fill="#fff">BZ1</text><text x="869" y="347" text-anchor="middle" font-size="9" fill="#ddd">passive</text>
+<circle cx="842" cy="332" r="3.4" fill="#888"/><circle cx="896" cy="332" r="3.4" fill="#888"/><text x="850" y="327" font-size="10" fill="#444">-</text><text x="903" y="327" font-size="11" font-weight="bold" fill="#d32f2f">+</text>
+</g>
+<text x="20" y="660" font-size="14" font-weight="bold" fill="#111">Connections</text>
+<rect x="20" y="675" width="24" height="6" rx="3" fill="#d32f2f"/><text x="54" y="684" font-size="11.5" fill="#111">3V3 pin  ->  bottom + rail; the top + rail is tied to it by the long red jumper on the right</text>
+<rect x="20" y="695" width="24" height="6" rx="3" fill="#111"/><text x="54" y="704" font-size="11.5" fill="#111">GND pin (next to 3V3)  ->  bottom - rail; the top - rail is tied to it by the long black jumper</text>
+<rect x="20" y="715" width="24" height="6" rx="3" fill="#2a9d3a"/><text x="54" y="724" font-size="11.5" fill="#111">GPIO21 (D21) -> OLED SDA;  GPIO22 (D22) -> OLED SCL;  OLED VCC -> + rail;  OLED GND -> - rail</text>
+<rect x="20" y="735" width="24" height="6" rx="3" fill="#f08c00"/><text x="54" y="744" font-size="11.5" fill="#111">GPIO27 (D27)  ->  R2 1k  ->  Q1 base.  Q1 emitter -> GND, Q1 collector -> buzzer (-) and diode anode (1N4148)</text>
+<rect x="20" y="755" width="24" height="6" rx="3" fill="#d32f2f"/><text x="54" y="764" font-size="11.5" fill="#111">Buzzer (+) and diode cathode (bar side) -> 3V3 rail (diode is a flyback diode across the buzzer)</text>
+<rect x="20" y="775" width="24" height="6" rx="3" fill="#1976d2"/><text x="54" y="784" font-size="11.5" fill="#111">GPIO26 (D26)  ->  R1 330 ohm  ->  LED anode (long leg);  LED cathode (short leg) -> GND rail</text>
+<rect x="20" y="795" width="24" height="6" rx="3" fill="#8e24aa"/><text x="54" y="804" font-size="11.5" fill="#111">GPIO25 (D25)  ->  push button  ->  GND rail (internal pull-up, no resistor)</text>
+<text x="20" y="836" font-size="11" fill="#a00">OLED pin order differs between modules: follow the silkscreen names on your board (SDA/SCL/VCC/GND).</text>
+<text x="20" y="854" font-size="11" fill="#555">Build the second node identically. The nodes talk over ESP-NOW (2.4 GHz wireless, no wire). Each USB cable gives power and the serial port (115200 baud).</text>
+<text x="20" y="872" font-size="11" fill="#555">The pin rows of this DevKit are 0.9 in apart (rows b and i). Some 30-pin boards are 1.0 in wide: for those, use two breadboards side by side.</text>
+<line x1="20" y1="894" x2="980" y2="894" stroke="#ccc"/>
+<text x="20" y="910" font-size="14" font-weight="bold" fill="#111">Polarity: how to tell + from - (get these right)</text>
+<text x="20" y="932" font-size="11" font-weight="bold" fill="#111">LED D1</text>
+<text x="125" y="932" font-size="11" fill="#333">Anode (+) = the LONGER leg, goes to R1. Cathode (-) = the SHORTER leg, next to the flat edge on the rim of the LED, goes to GND.</text>
+<text x="125" y="947" font-size="11" fill="#333">Wrong way round: the LED stays dark (normally not damaged).</text>
+<text x="20" y="964" font-size="11" font-weight="bold" fill="#111">Buzzer BZ1</text>
+<text x="125" y="964" font-size="11" fill="#333">+ leg = the one marked + on the top or side of the case (usually also the longer leg). It goes to 3V3. The - leg goes to Q1 collector.</text>
+<text x="125" y="979" font-size="11" fill="#333">An active buzzer will not sound backwards, so follow the + mark. Many passive buzzers are quiet or distorted backwards.</text>
+<text x="20" y="996" font-size="11" font-weight="bold" fill="#111">Diode D2</text>
+<text x="125" y="996" font-size="11" fill="#333">1N4148: the BLACK BAND on the glass body marks the cathode (-). Band end goes to 3V3 (+). The plain end (anode) goes to Q1 collector.</text>
+<text x="125" y="1011" font-size="11" fill="#333">Wrong way round: it conducts and shorts 3V3 to GND through Q1 whenever the buzzer is keyed. Check this one twice.</text>
+<text x="20" y="1028" font-size="11" font-weight="bold" fill="#111">Transistor Q1</text>
+<text x="125" y="1028" font-size="11" fill="#333">2N3904 has no + or -, but its legs are not interchangeable: flat face toward you, legs pointing down, the order left to right is E - B - C.</text>
+<text x="125" y="1043" font-size="11" fill="#333">Brands can differ, so check your datasheet or the marking. E = emitter to GND, B = base from R2, C = collector to buzzer (-).</text>
+<text x="20" y="1060" font-size="11" font-weight="bold" fill="#111">OLED</text>
+<text x="125" y="1060" font-size="11" fill="#333">Pins are VCC (+, to 3V3) and GND (-, to GND), plus SDA and SCL. Pin order differs between modules: read the silkscreen names, not the position.</text>
+<text x="125" y="1075" font-size="11" fill="#333">Never put VCC on a 5 V pin (VIN/VBUS/5V) unless the module says it accepts 5 V. Reversed VCC/GND can destroy the module.</text>
+<text x="20" y="1092" font-size="11" font-weight="bold" fill="#111">Breadboard</text>
+<text x="125" y="1092" font-size="11" fill="#333">Red line = + rail (3V3). Blue line = - rail (GND). Rails are marked + and -, and the top and bottom rails are tied together by the long jumpers.</text>
+<text x="20" y="1107" font-size="11" font-weight="bold" fill="#111">Not polarised</text>
+<text x="125" y="1107" font-size="11" fill="#333">R1, R2 and the push button work either way round, so they have no + or -.</text>
+</svg>
