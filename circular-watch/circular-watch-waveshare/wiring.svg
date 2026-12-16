@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1280" viewBox="0 0 1420 1280" role="img" aria-labelledby="title desc">
+  <title id="title">Circular watch wiring: ESP32, DS3231 and Waveshare 1.28inch LCD Module</title>
+  <desc id="desc">An ESP32 DevKit connected to a DS3231 real-time clock over I2C and a Waveshare 1.28 inch round GC9A01 display over SPI, plus a backlight wire. Both modules are powered from 3.3 V. A table below the drawing lists every connection.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; fill: #1b2530; }
+    .pin { fill: #fff; font-size: 15px; font-weight: bold; }
+    .unused { fill: #93a5a7; font-size: 13px; }
+    .halo { fill: none; stroke: #f3f6fa; stroke-width: 12; }
+    .wire { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .heading { font-size: 21px; font-weight: bold; }
+    .detail { font-size: 17px; }
+  </style>
+  <rect width="1420" height="1280" fill="#f3f6fa"/>
+  <text x="45" y="50" font-size="28" font-weight="bold">Circular watch: ESP32 + DS3231 + Waveshare LCD</text>
+  <text x="45" y="80" font-size="17">Connect by pin label, not position: pin order varies between boards.</text>
+  <text x="45" y="105" font-size="17">Wires join only at a dot. Unplug USB before wiring.</text>
+
+<rect x="170" y="200" width="250" height="590" rx="12" fill="#1e3032" stroke="#0f1b1d" stroke-width="3"/>
+<rect x="240" y="212" width="110" height="150" rx="6" fill="#9fa8ad" stroke="#d7dddf" stroke-width="3"/>
+<text x="295" y="280" font-size="17" font-weight="bold" text-anchor="middle">ESP32</text><text x="295" y="302" font-size="12" text-anchor="middle">WROOM-32D</text>
+<rect x="262" y="752" width="66" height="50" rx="5" fill="#c6ced1" stroke="#63737a" stroke-width="3"/><text x="295" y="783" font-size="15" font-weight="bold" text-anchor="middle">USB</text>
+<circle cx="186" cy="240" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="245" class="unused">EN</text>
+<circle cx="186" cy="276" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="281" class="unused">VP</text>
+<circle cx="186" cy="312" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="317" class="unused">VN</text>
+<circle cx="186" cy="348" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="353" class="unused">D34</text>
+<circle cx="186" cy="384" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="389" class="unused">D35</text>
+<circle cx="186" cy="420" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="425" class="unused">D32</text>
+<circle cx="186" cy="456" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="461" class="unused">D33</text>
+<circle cx="186" cy="492" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="497" class="unused">D25</text>
+<circle cx="186" cy="528" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="533" class="unused">D26</text>
+<circle cx="186" cy="564" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="569" class="unused">D27</text>
+<circle cx="186" cy="600" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="605" class="unused">D14</text>
+<circle cx="186" cy="636" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="641" class="unused">D12</text>
+<circle cx="186" cy="672" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="677" class="unused">D13</text>
+<circle cx="186" cy="708" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="713" class="unused">GND</text>
+<circle cx="186" cy="744" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="200" y="749" class="unused">VIN</text>
+<circle cx="404" cy="240" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="245" text-anchor="end" class="pin">D23</text>
+<circle cx="404" cy="276" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="281" text-anchor="end" class="pin">D22</text>
+<circle cx="404" cy="312" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="317" text-anchor="end" class="unused">TX0</text>
+<circle cx="404" cy="348" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="353" text-anchor="end" class="unused">RX0</text>
+<circle cx="404" cy="384" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="389" text-anchor="end" class="pin">D21</text>
+<circle cx="404" cy="420" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="425" text-anchor="end" class="unused">D19</text>
+<circle cx="404" cy="456" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="461" text-anchor="end" class="pin">D18</text>
+<circle cx="404" cy="492" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="497" text-anchor="end" class="pin">D5</text>
+<circle cx="404" cy="528" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="533" text-anchor="end" class="pin">TX2 (GPIO17)</text>
+<circle cx="404" cy="564" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="569" text-anchor="end" class="pin">RX2 (GPIO16)</text>
+<circle cx="404" cy="600" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="605" text-anchor="end" class="pin">D4</text>
+<circle cx="404" cy="636" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="641" text-anchor="end" class="unused">D2</text>
+<circle cx="404" cy="672" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="677" text-anchor="end" class="unused">D15</text>
+<circle cx="404" cy="708" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="713" text-anchor="end" class="pin">GND</text>
+<circle cx="404" cy="744" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="390" y="749" text-anchor="end" class="pin">3V3</text>
+<rect x="900" y="80" width="350" height="190" rx="10" fill="#1d4f8f" stroke="#0d2f5a" stroke-width="3"/>
+<circle cx="1160" cy="175" r="72" fill="#c9d0d4" stroke="#8c979d" stroke-width="3"/><text x="1160" y="172" font-size="16" font-weight="bold" text-anchor="middle">CR2032</text><text x="1160" y="192" font-size="13" text-anchor="middle">coin cell</text>
+<text x="1000" y="112" class="pin" style="font-size:19px">DS3231</text>
+<circle cx="915" cy="100" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="105" class="unused">32K</text>
+<circle cx="915" cy="130" r="7" fill="#6d7a70" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="135" class="unused">SQW</text>
+<circle cx="915" cy="160" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="165" class="pin">SCL</text>
+<circle cx="915" cy="190" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="195" class="pin">SDA</text>
+<circle cx="915" cy="220" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="225" class="pin">VCC</text>
+<circle cx="915" cy="250" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="255" class="pin">GND</text>
+<path d="M1085 700 L1105 765 H1175 L1195 700 Z" fill="#17478a" stroke="#0d2f5a" stroke-width="3"/><circle cx="1140" cy="598" r="142" fill="#17478a" stroke="#0d2f5a" stroke-width="3"/>
+<rect x="900" y="456" width="82" height="286" rx="6" fill="#efe7d3" stroke="#a89b7c" stroke-width="3"/><path d="M982 560 H1003 M982 598 H999 M982 636 H1003" stroke="#a89b7c" stroke-width="4"/>
+<circle cx="1140" cy="598" r="122" fill="#fafaf6" stroke="#a0a6ac" stroke-width="5"/>
+<line x1="1140.0" y1="498.0" x2="1140.0" y2="485.0" stroke="#111" stroke-width="4"/>
+<line x1="1190.0" y1="511.4" x2="1196.5" y2="500.1" stroke="#111" stroke-width="4"/>
+<line x1="1226.6" y1="548.0" x2="1237.9" y2="541.5" stroke="#111" stroke-width="4"/>
+<line x1="1240.0" y1="598.0" x2="1253.0" y2="598.0" stroke="#111" stroke-width="4"/>
+<line x1="1226.6" y1="648.0" x2="1237.9" y2="654.5" stroke="#111" stroke-width="4"/>
+<line x1="1190.0" y1="684.6" x2="1196.5" y2="695.9" stroke="#111" stroke-width="4"/>
+<line x1="1140.0" y1="698.0" x2="1140.0" y2="711.0" stroke="#111" stroke-width="4"/>
+<line x1="1090.0" y1="684.6" x2="1083.5" y2="695.9" stroke="#111" stroke-width="4"/>
+<line x1="1053.4" y1="648.0" x2="1042.1" y2="654.5" stroke="#111" stroke-width="4"/>
+<line x1="1040.0" y1="598.0" x2="1027.0" y2="598.0" stroke="#111" stroke-width="4"/>
+<line x1="1053.4" y1="548.0" x2="1042.1" y2="541.5" stroke="#111" stroke-width="4"/>
+<line x1="1090.0" y1="511.4" x2="1083.5" y2="500.1" stroke="#111" stroke-width="4"/>
+<path d="M1140 598 L1098 571 M1140 598 L1214 553" stroke="#111" stroke-width="7" stroke-linecap="round"/><circle cx="1140" cy="598" r="7" fill="#111"/>
+<rect x="1205" y="586" width="30" height="24" fill="#fff" stroke="#111" stroke-width="2"/><text x="1220" y="604" font-size="16" font-weight="bold" text-anchor="middle">14</text>
+<text x="1140" y="645" font-size="16" font-weight="bold" text-anchor="middle">Waveshare</text><text x="1140" y="664" font-size="13" text-anchor="middle">1.28inch LCD</text>
+<circle cx="915" cy="480" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="485" font-size="15" font-weight="bold">VCC</text>
+<circle cx="915" cy="514" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="519" font-size="15" font-weight="bold">GND</text>
+<circle cx="915" cy="548" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="553" font-size="15" font-weight="bold">DIN</text>
+<circle cx="915" cy="582" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="587" font-size="15" font-weight="bold">CLK</text>
+<circle cx="915" cy="616" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="621" font-size="15" font-weight="bold">CS</text>
+<circle cx="915" cy="650" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="655" font-size="15" font-weight="bold">DC</text>
+<circle cx="915" cy="684" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="689" font-size="15" font-weight="bold">RST</text>
+<circle cx="915" cy="718" r="7" fill="#d7ba6a" stroke="#4d421c" stroke-width="2"/>
+<text x="930" y="723" font-size="15" font-weight="bold">BL</text>
+<path class="halo" d="M404 708 H455 V830 H1330 V375 H860 V250 H915"/><path class="wire" stroke="#24292f" d="M404 708 H455 V830 H1330 V375 H860 V250 H915"/>
+<path class="halo" d="M860 375 V514 H915"/><path class="wire" stroke="#24292f" d="M860 375 V514 H915"/>
+<path class="halo" d="M404 744 H432 V862 H1362 V340 H820 V220 H915"/><path class="wire" stroke="#ca3030" d="M404 744 H432 V862 H1362 V340 H820 V220 H915"/>
+<path class="halo" d="M820 340 V480 H915"/><path class="wire" stroke="#ca3030" d="M820 340 V480 H915"/>
+<path class="halo" d="M404 276 H600 V160 H915"/><path class="wire" stroke="#c6790c" d="M404 276 H600 V160 H915"/>
+<path class="halo" d="M404 384 H640 V190 H915"/><path class="wire" stroke="#16803c" d="M404 384 H640 V190 H915"/>
+<path class="halo" d="M404 456 H660 V582 H915"/><path class="wire" stroke="#2764b3" d="M404 456 H660 V582 H915"/>
+<path class="halo" d="M404 240 H740 V548 H915"/><path class="wire" stroke="#7b3fb5" d="M404 240 H740 V548 H915"/>
+<path class="halo" d="M404 492 H600 V616 H915"/><path class="wire" stroke="#b8327f" d="M404 492 H600 V616 H915"/>
+<path class="halo" d="M404 528 H550 V650 H915"/><path class="wire" stroke="#0b8a94" d="M404 528 H550 V650 H915"/>
+<path class="halo" d="M404 564 H510 V684 H915"/><path class="wire" stroke="#7a5230" d="M404 564 H510 V684 H915"/>
+<path class="halo" d="M404 600 H478 V718 H915"/><path class="wire" stroke="#7d8894" d="M404 600 H478 V718 H915"/>
+<circle cx="860" cy="375" r="9" fill="#24292f"/>
+<circle cx="820" cy="340" r="9" fill="#ca3030"/>
+<circle cx="404" cy="708" r="6" fill="#24292f" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="250" r="6" fill="#24292f" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="514" r="6" fill="#24292f" stroke="#fff" stroke-width="2"/>
+<circle cx="404" cy="744" r="6" fill="#ca3030" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="220" r="6" fill="#ca3030" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="480" r="6" fill="#ca3030" stroke="#fff" stroke-width="2"/>
+<circle cx="404" cy="276" r="6" fill="#c6790c" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="160" r="6" fill="#c6790c" stroke="#fff" stroke-width="2"/>
+<circle cx="404" cy="384" r="6" fill="#16803c" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="190" r="6" fill="#16803c" stroke="#fff" stroke-width="2"/>
+<circle cx="404" cy="456" r="6" fill="#2764b3" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="582" r="6" fill="#2764b3" stroke="#fff" stroke-width="2"/>
+<circle cx="404" cy="240" r="6" fill="#7b3fb5" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="548" r="6" fill="#7b3fb5" stroke="#fff" stroke-width="2"/>
+<circle cx="404" cy="492" r="6" fill="#b8327f" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="616" r="6" fill="#b8327f" stroke="#fff" stroke-width="2"/>
+<circle cx="404" cy="528" r="6" fill="#0b8a94" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="650" r="6" fill="#0b8a94" stroke="#fff" stroke-width="2"/>
+<circle cx="404" cy="564" r="6" fill="#7a5230" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="684" r="6" fill="#7a5230" stroke="#fff" stroke-width="2"/>
+<circle cx="404" cy="600" r="6" fill="#7d8894" stroke="#fff" stroke-width="2"/>
+<circle cx="915" cy="718" r="6" fill="#7d8894" stroke="#fff" stroke-width="2"/>
+<g font-size="16" font-weight="bold"><text x="1000" y="331" style="fill:#ca3030">3.3 V (breadboard + rail)</text><text x="1000" y="398">GND (breadboard - rail)</text><text x="662" y="150" style="fill:#a76100">I2C clock</text><text x="662" y="213" style="fill:#16803c">I2C data</text></g>
+<rect x="45" y="900" width="800" height="345" rx="12" fill="#fff" stroke="#ccd5df"/><text x="70" y="935" class="heading">Connections</text>
+<line x1="70" y1="960" x2="112" y2="960" stroke="#ca3030" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="966" class="detail">3V3</text>
+<text x="320" y="966" class="detail">VCC on both modules</text>
+<text x="570" y="966" class="detail">3.3 V power</text>
+<line x1="70" y1="988" x2="112" y2="988" stroke="#24292f" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="994" class="detail">GND</text>
+<text x="320" y="994" class="detail">GND on both modules</text>
+<text x="570" y="994" class="detail">Ground</text>
+<line x1="70" y1="1016" x2="112" y2="1016" stroke="#c6790c" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="1022" class="detail">GPIO22 (D22)</text>
+<text x="320" y="1022" class="detail">DS3231 SCL</text>
+<text x="570" y="1022" class="detail">I2C clock</text>
+<line x1="70" y1="1044" x2="112" y2="1044" stroke="#16803c" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="1050" class="detail">GPIO21 (D21)</text>
+<text x="320" y="1050" class="detail">DS3231 SDA</text>
+<text x="570" y="1050" class="detail">I2C data</text>
+<line x1="70" y1="1072" x2="112" y2="1072" stroke="#2764b3" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="1078" class="detail">GPIO18 (D18)</text>
+<text x="320" y="1078" class="detail">Display CLK</text>
+<text x="570" y="1078" class="detail">SPI clock</text>
+<line x1="70" y1="1100" x2="112" y2="1100" stroke="#7b3fb5" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="1106" class="detail">GPIO23 (D23)</text>
+<text x="320" y="1106" class="detail">Display DIN</text>
+<text x="570" y="1106" class="detail">SPI data (MOSI)</text>
+<line x1="70" y1="1128" x2="112" y2="1128" stroke="#b8327f" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="1134" class="detail">GPIO5 (D5)</text>
+<text x="320" y="1134" class="detail">Display CS</text>
+<text x="570" y="1134" class="detail">Chip select</text>
+<line x1="70" y1="1156" x2="112" y2="1156" stroke="#0b8a94" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="1162" class="detail">GPIO17 (TX2)</text>
+<text x="320" y="1162" class="detail">Display DC</text>
+<text x="570" y="1162" class="detail">Data / command</text>
+<line x1="70" y1="1184" x2="112" y2="1184" stroke="#7a5230" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="1190" class="detail">GPIO16 (RX2)</text>
+<text x="320" y="1190" class="detail">Display RST</text>
+<text x="570" y="1190" class="detail">Reset</text>
+<line x1="70" y1="1212" x2="112" y2="1212" stroke="#7d8894" stroke-width="6" stroke-linecap="round"/>
+<text x="130" y="1218" class="detail">GPIO4 (D4)</text>
+<text x="320" y="1218" class="detail">Display BL</text>
+<text x="570" y="1218" class="detail">Backlight (PWM)</text>
+<rect x="870" y="900" width="505" height="345" rx="12" fill="#fff4e3" stroke="#e2bb79"/><text x="895" y="935" class="heading">Check before powering</text>
+<text x="895" y="970" class="detail">Power both modules from 3V3, never VIN / 5V.</text>
+<text x="895" y="1002" class="detail">Follow the labels printed on the display board.</text>
+<text x="895" y="1034" class="detail">Cable wire colors may not match this drawing.</text>
+<text x="895" y="1066" class="detail">Push the cable plug fully into its socket.</text>
+<text x="895" y="1098" class="detail">Leave the DS3231 32K and SQW pins unconnected.</text>
+<text x="895" y="1130" class="detail">Confirm there is no short between 3V3 and GND.</text>
+</svg>
