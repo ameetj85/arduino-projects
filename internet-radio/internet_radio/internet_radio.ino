@@ -1,0 +1,320 @@
+/*
+  ESP32 Internet Radio
+  Board:     ESP32-WROOM-32 DevKit (no PSRAM needed)
+  Amplifier: MAX98357A (I2S)      Display: SSD1306 128x64 (I2C)
+  Libraries: ESP8266Audio, Adafruit SSD1306, Adafruit GFX
+*/
+#include <Arduino.h>
+#include <WiFi.h>
+#include <Wire.h>
+#include <Preferences.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <AudioFileSourceICYStream.h>
+#include <AudioFileSourceBuffer.h>
+#include <AudioGeneratorMP3.h>
+#include <AudioOutputI2S.h>
+
+// ---------- 1. Your Wi-Fi (2.4 GHz only) ----------
+const char *WIFI_SSID     = "your-network-name";
+const char *WIFI_PASSWORD = "your-password";
+
+// ---------- 2. Your stations (http:// and MP3 only) ----------
+struct Station {
+  const char *name;
+  const char *url;   // up to 127 characters
+};
+
+const Station STATIONS[] = {
+  {"Radio Paradise",    "http://stream.radioparadise.com/mp3-128"},
+  {"KEXP Seattle",      "http://kexp-mp3-128.streamguys1.com/kexp128.mp3"},
+  {"FIP Paris",         "http://icecast.radiofrance.fr/fip-midfi.mp3"},
+  {"Swiss Jazz",        "http://stream.srg-ssr.ch/m/rsj/mp3_128"},
+  {"Swiss Classic",     "http://stream.srg-ssr.ch/m/rsc_de/mp3_128"},
+  {"BBC World Service", "http://stream.live.vc.bbcmedia.co.uk/bbc_world_service"},
+};
+const int STATION_COUNT = sizeof(STATIONS) / sizeof(STATIONS[0]);
+
+// ---------- 3. Pins (GPIO numbers) ----------
+const int PIN_I2S_LRC  = 25;
+const int PIN_I2S_BCLK = 26;
+const int PIN_I2S_DIN  = 27;
+const int PIN_SDA      = 21;
+const int PIN_SCL      = 22;
+const int PIN_PREV     = 23;
+const int PIN_NEXT     = 19;
+const int PIN_VOL_DOWN = 18;
+const int PIN_VOL_UP   = 4;
+
+// ---------- 4. Settings ----------
+const uint8_t  OLED_ADDRESS   = 0x3C;       // some modules use 0x3D
+const int      VOLUME_MAX     = 10;
+const int      VOLUME_DEFAULT = 4;
+const uint32_t STREAM_BUFFER  = 32 * 1024;  // about 2 s of 128 kbps audio
+const uint32_t RETRY_MS       = 2000;       // pause before reconnecting
+const uint32_t SAVE_DELAY_MS  = 5000;       // save settings after 5 s idle
+
+// ---------- Shared between the two tasks ----------
+enum RadioState { WAITING_WIFI, CONNECTING, PLAYING, RETRYING };
+volatile RadioState radioState = WAITING_WIFI;
+volatile int currentStation = 0;
+volatile int currentVolume  = VOLUME_DEFAULT;
+
+SemaphoreHandle_t titleMutex;
+char songTitle[128] = "";                   // always protected by titleMutex
+
+struct Button {
+  int pin;
+  bool repeats;          // keep firing while held down?
+  bool lastReading;
+  bool pressed;
+  uint32_t changedAt;
+  uint32_t nextRepeat;
+};
+
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+Preferences prefs;
+bool displayFound = false;
+
+// ==================================================
+//  Audio task: connects, decodes and plays
+// ==================================================
+void setTitle(const char *text) {
+  xSemaphoreTake(titleMutex, portMAX_DELAY);
+  strlcpy(songTitle, text, sizeof(songTitle));
+  xSemaphoreGive(titleMutex);
+}
+
+// The library calls this when the station sends a new song title.
+void onMetadata(void *, const char *type, bool, const char *text) {
+  if (strcmp(type, "StreamTitle") == 0) {
+    setTitle(text);
+    Serial.printf("Now playing: %s\n", text);
+  }
+}
+
+// Ears are more sensitive at low levels, so square the volume.
+float volumeToGain(int volume) {
+  if (volume <= 0) return 0.0f;
+  float level = (float)volume / VOLUME_MAX;
+  return max(level * level, 1.0f / 64.0f);  // 1/64 is the smallest step
+}
+
+// Wait, but return early if the user picks another station.
+void waitForRetry(int station) {
+  uint32_t start = millis();
+  while (millis() - start < RETRY_MS && currentStation == station) delay(20);
+}
+
+void audioTask(void *) {
+  // Allocated once and reused, so memory does not fragment.
+  uint8_t *streamBuffer = (uint8_t *)malloc(STREAM_BUFFER);
+  void *decoderMemory = malloc(AudioGeneratorMP3::preAllocSize());
+  if (!streamBuffer || !decoderMemory) {
+    Serial.println("Not enough memory - lower STREAM_BUFFER");
+    vTaskDelete(NULL);
+    return;
+  }
+
+  AudioOutputI2S *output = new AudioOutputI2S();
+  output->SetBuffers(8, 2304);              // about 0.1 s of decoded audio
+  output->SetPinout(PIN_I2S_BCLK, PIN_I2S_LRC, PIN_I2S_DIN);
+
+  for (;;) {
+    if (WiFi.status() != WL_CONNECTED) {    // Wi-Fi reconnects by itself
+      radioState = WAITING_WIFI;
+      delay(200);
+      continue;
+    }
+
+    int station = currentStation;
+    radioState = CONNECTING;
+    setTitle("");
+    Serial.printf("Connecting to %s\n", STATIONS[station].name);
+
+    AudioFileSourceICYStream *stream = new AudioFileSourceICYStream();
+    stream->RegisterMetadataCB(onMetadata, NULL);
+    stream->useHTTP10();                    // avoids "chunked" streams
+    if (!stream->open(STATIONS[station].url)) {
+      Serial.println("Could not open the stream");
+      delete stream;
+      radioState = RETRYING;
+      waitForRetry(station);
+      continue;
+    }
+
+    AudioFileSourceBuffer *buffer =
+        new AudioFileSourceBuffer(stream, streamBuffer, STREAM_BUFFER);
+    AudioGeneratorMP3 *mp3 = new AudioGeneratorMP3(
+        decoderMemory, AudioGeneratorMP3::preAllocSize());
+
+    int volume = currentVolume;
+    output->SetGain(volumeToGain(volume));
+
+    if (mp3->begin(buffer, output)) {
+      radioState = PLAYING;
+      while (currentStation == station && mp3->loop()) {
+        if (volume != currentVolume) {
+          volume = currentVolume;
+          output->SetGain(volumeToGain(volume));
+        }
+        delay(1);                           // let other tasks run
+      }
+    }
+
+    mp3->stop();
+    delete mp3;
+    delete buffer;
+    delete stream;
+
+    if (currentStation == station) {        // the stream dropped
+      Serial.println("Stream stopped, retrying");
+      radioState = RETRYING;
+      waitForRetry(station);
+    }
+  }
+}
+
+// ==================================================
+//  Buttons
+// ==================================================
+Button btnPrev    = {PIN_PREV,     false, false, false, 0, 0};
+Button btnNext    = {PIN_NEXT,     false, false, false, 0, 0};
+Button btnVolDown = {PIN_VOL_DOWN, true,  false, false, 0, 0};
+Button btnVolUp   = {PIN_VOL_UP,   true,  false, false, 0, 0};
+
+// Returns true once per press, and repeatedly while held if enabled.
+bool buttonFired(Button &b) {
+  uint32_t now = millis();
+  bool reading = digitalRead(b.pin) == LOW; // pressed connects to GND
+
+  if (reading != b.lastReading) {
+    b.lastReading = reading;
+    b.changedAt = now;
+  }
+  if (now - b.changedAt >= 30 && reading != b.pressed) {  // debounce
+    b.pressed = reading;
+    b.nextRepeat = now + 500;
+    return b.pressed;
+  }
+  if (b.pressed && b.repeats && (int32_t)(now - b.nextRepeat) >= 0) {
+    b.nextRepeat = now + 150;
+    return true;
+  }
+  return false;
+}
+
+// ==================================================
+//  Display
+// ==================================================
+// The built-in font is ASCII only, so show other characters as '?'.
+void toAscii(char *text) {
+  char *out = text;
+  for (const char *in = text; *in; in++) {
+    uint8_t c = (uint8_t)*in;
+    if (c >= 0x80 && c < 0xC0) continue;    // rest of a UTF-8 character
+    *out++ = (c < 0x80) ? (char)c : '?';
+  }
+  *out = '\0';
+}
+
+void drawScreen() {
+  if (!displayFound) return;
+
+  char text[128];
+  switch (radioState) {
+    case WAITING_WIFI: strlcpy(text, "Connecting to Wi-Fi...", sizeof(text));   break;
+    case CONNECTING:   strlcpy(text, "Opening station...", sizeof(text));       break;
+    case RETRYING:     strlcpy(text, "No signal, retrying...", sizeof(text));   break;
+    default:
+      xSemaphoreTake(titleMutex, portMAX_DELAY);
+      strlcpy(text, songTitle, sizeof(text));
+      xSemaphoreGive(titleMutex);
+      if (text[0] == '\0') strlcpy(text, "Playing", sizeof(text));
+  }
+  toAscii(text);
+  if (strlen(text) > 84) text[84] = '\0';   // 4 lines of 21 characters
+
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.printf("%d/%d %.17s", currentStation + 1, STATION_COUNT,
+                 STATIONS[currentStation].name);
+  display.drawFastHLine(0, 11, 128, SSD1306_WHITE);
+  display.setCursor(0, 16);
+  display.print(text);
+
+  display.setCursor(0, 56);
+  display.print("VOL");
+  display.drawRect(24, 56, 104, 8, SSD1306_WHITE);
+  display.fillRect(26, 58, 100 * currentVolume / VOLUME_MAX, 4, SSD1306_WHITE);
+  display.display();
+}
+
+// ==================================================
+//  Setup and main loop
+// ==================================================
+void setup() {
+  Serial.begin(115200);
+  Serial.println("\nESP32 Internet Radio");
+
+  const int buttonPins[] = {PIN_PREV, PIN_NEXT, PIN_VOL_DOWN, PIN_VOL_UP};
+  for (int pin : buttonPins) pinMode(pin, INPUT_PULLUP);
+
+  // Restore the last station and volume.
+  prefs.begin("radio", false);
+  currentStation = constrain(prefs.getInt("station", 0), 0, STATION_COUNT - 1);
+  currentVolume  = constrain(prefs.getInt("volume", VOLUME_DEFAULT), 0, VOLUME_MAX);
+
+  Wire.begin(PIN_SDA, PIN_SCL);
+  Wire.beginTransmission(OLED_ADDRESS);
+  displayFound = (Wire.endTransmission() == 0);
+  if (displayFound) {
+    displayFound = display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS);
+    display.setTextColor(SSD1306_WHITE);
+  } else {
+    Serial.println("OLED not found, continuing without it");
+  }
+
+  titleMutex = xSemaphoreCreateMutex();
+
+  WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);                     // steadier streaming
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+  // Audio runs in its own task so the screen and buttons never block it.
+  xTaskCreatePinnedToCore(audioTask, "audio", 10240, NULL, 1, NULL, 1);
+}
+
+void loop() {
+  static uint32_t lastDraw = 0;
+  static uint32_t changedAt = 0;
+  static bool unsaved = false;
+
+  int station = currentStation;
+  int volume = currentVolume;
+  if (buttonFired(btnPrev))    station = (station + STATION_COUNT - 1) % STATION_COUNT;
+  if (buttonFired(btnNext))    station = (station + 1) % STATION_COUNT;
+  if (buttonFired(btnVolDown)) volume = max(volume - 1, 0);
+  if (buttonFired(btnVolUp))   volume = min(volume + 1, VOLUME_MAX);
+
+  bool changed = (station != currentStation) || (volume != currentVolume);
+  if (changed) {
+    currentStation = station;
+    currentVolume = volume;
+    unsaved = true;
+    changedAt = millis();
+  }
+
+  if (changed || millis() - lastDraw >= 500) {
+    lastDraw = millis();
+    drawScreen();
+  }
+
+  // Wait until the user has finished, to limit wear on the flash memory.
+  if (unsaved && millis() - changedAt >= SAVE_DELAY_MS) {
+    prefs.putInt("station", currentStation);
+    prefs.putInt("volume", currentVolume);
+    unsaved = false;
+  }
+  delay(5);
+}
