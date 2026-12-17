@@ -8,6 +8,7 @@
 
 #include <Adafruit_GFX.h>
 #include <Fonts/FreeSansBold24pt7b.h>
+#include <Fonts/FreeSerifBold24pt7b.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -38,7 +39,8 @@ constexpr uint16_t SECOND_COLOR = rgb(120, 126, 134);
 constexpr uint16_t BEZEL_COLOR  = rgb(160, 166, 172);
 constexpr uint16_t WINDOW_COLOR = rgb(255, 255, 255);
 
-constexpr char DIAL_NAME[]  = "ESP32";    // above the center
+constexpr char DIAL_NAME[]     = "Veritas";       // above the center, serif
+constexpr char DIAL_SUBTITLE[] = "CHRONOMÈTRE";   // under the name, tracked-out sans
 constexpr char DIAL_LINE1[] = "QUARTZ";   // below the center
 constexpr char DIAL_LINE2[] = "DS3231";
 
@@ -112,32 +114,55 @@ inline void fillBox(Band &band, int x0, int y0, int x1, int y1, uint16_t color) 
     for (int x = b.x0; x <= b.x1; x++) blendPixel(band, x, y, color, 1);
 }
 
+// Reads one character of UTF-8 text. The fonts hold only ASCII, so È and É
+// come back as E with an accent, which drawText draws as a separate stroke.
+enum Accent { NO_ACCENT, GRAVE, ACUTE };
+
+inline const char *nextChar(const char *s, char &base, Accent &accent) {
+  accent = NO_ACCENT;
+  if ((uint8_t)s[0] == 0xC3 && s[1]) {
+    const uint8_t c = s[1];
+    base = (c == 0x88 || c == 0x89) ? 'E' : '?';
+    accent = c == 0x88 ? GRAVE : (c == 0x89 ? ACUTE : NO_ACCENT);
+    return s + 2;
+  }
+  base = *s;
+  return s + 1;
+}
+
 // Text centered on (cx, cy). The 24 pt bitmap font is scaled down to the given
 // capital height, sampling each pixel 4 x 4 times to give smooth edges.
-// stretch below 1 makes the letters narrower.
+// stretch below 1 makes the letters narrower; tracking adds that many screen
+// pixels between letters.
 inline void drawText(Band &band, const char *text, float cx, float cy,
-                     float capHeight, float stretch, uint16_t color) {
-  constexpr float FONT_CAP_HEIGHT = 34.0f;
+                     float capHeight, float stretch, uint16_t color,
+                     const GFXfont &font = FreeSansBold24pt7b,
+                     float tracking = 0) {
   constexpr int SAMPLES = 4;
-  const GFXfont &font = FreeSansBold24pt7b;
-  const float sy = capHeight / FONT_CAP_HEIGHT, sx = sy * stretch;
+  const float fontCapHeight = font.glyph['H' - font.first].height;
+  const float sy = capHeight / fontCapHeight, sx = sy * stretch;
+  const float track = tracking / sx;           // in font units
+  char base;
+  Accent accent;
 
   // Horizontal extent of the visible ink, in font units.
   float left = 1e6f, right = -1e6f, pen = 0;
-  for (const char *c = text; *c; c++) {
-    const GFXglyph &g = font.glyph[(uint8_t)*c - font.first];
+  for (const char *c = text; *c;) {
+    c = nextChar(c, base, accent);
+    const GFXglyph &g = font.glyph[(uint8_t)base - font.first];
     if (g.width) {
       left = fminf(left, pen + g.xOffset);
       right = fmaxf(right, pen + g.xOffset + g.width);
     }
-    pen += g.xAdvance;
+    pen += g.xAdvance + track;
   }
 
   const float originX = cx - (left + right) / 2 * sx;
   const float baseline = cy + capHeight / 2;
   pen = 0;
-  for (const char *c = text; *c; c++) {
-    const GFXglyph &g = font.glyph[(uint8_t)*c - font.first];
+  for (const char *c = text; *c;) {
+    c = nextChar(c, base, accent);
+    const GFXglyph &g = font.glyph[(uint8_t)base - font.first];
     const uint8_t *bits = font.bitmap + g.bitmapOffset;
     const float gx = originX + (pen + g.xOffset) * sx;
     const float gy = baseline + g.yOffset * sy;
@@ -159,7 +184,14 @@ inline void drawText(Band &band, const char *text, float cx, float cy,
         blendPixel(band, x, y, color, hits / (float)(SAMPLES * SAMPLES));
       }
     }
-    pen += g.xAdvance;
+    if (accent != NO_ACCENT) {
+      const float mid = gx + g.width * sx / 2, dir = accent == GRAVE ? 1 : -1;
+      const float w = fmaxf(capHeight * 0.06f, 0.45f);
+      drawLine(band, mid - dir * capHeight * 0.14f, gy - capHeight * 0.48f,
+               mid + dir * capHeight * 0.08f, gy - capHeight * 0.16f,
+               w, w, color);
+    }
+    pen += g.xAdvance + track;
   }
 }
 
@@ -185,7 +217,10 @@ inline void drawDial(Band &band, const WatchTime &t) {
     drawText(band, label, CENTER + s * 64, CENTER - c * 64, 8, 0.95f, RED_COLOR);
   }
 
-  drawText(band, DIAL_NAME, CENTER, 85, 10, 1.0f, INK_COLOR);
+  drawText(band, DIAL_NAME, CENTER, 79, 13, 1.0f, INK_COLOR,
+           FreeSerifBold24pt7b, 0.8f);
+  drawText(band, DIAL_SUBTITLE, CENTER, 95, 5.5f, 1.0f, INK_COLOR,
+           FreeSansBold24pt7b, 1.6f);
   drawText(band, DIAL_LINE1, CENTER, 150, 7, 1.1f, INK_COLOR);
   drawText(band, DIAL_LINE2, CENTER, 161, 6, 1.0f, INK_COLOR);
 
