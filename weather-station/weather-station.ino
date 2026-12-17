@@ -18,12 +18,13 @@ const double LATITUDE = NAN;
 const double LONGITUDE = NAN;
 #endif
 
-constexpr uint8_t BME_ADDRESS = 0x77;
+constexpr uint8_t BME_ADDRESS = 0x76;  // SDO connected to GND
 constexpr uint8_t OLED_ADDRESS = 0x3C;
 constexpr unsigned long INDOOR_INTERVAL = 5000;
 constexpr unsigned long OUTDOOR_INTERVAL = 15UL * 60 * 1000;
 constexpr unsigned long RETRY_INTERVAL = 60UL * 1000;
 constexpr unsigned long OUTDOOR_MAX_AGE = 30UL * 60 * 1000;
+constexpr unsigned long DISPLAY_PAGE_INTERVAL = 8000;
 
 Adafruit_BME280 bme;
 Adafruit_SSD1306 display(128, 64, &Wire, -1);
@@ -31,9 +32,10 @@ bool displayReady = false;
 bool sensorReady = false;
 bool indoorValid = false;
 bool outdoorValid = false;
+bool outdoorPressureValid = false;
 bool lastAttemptSucceeded = false;
 float indoorTemperature, indoorHumidity, indoorPressure;
-float outdoorTemperature, outdoorHumidity, outdoorWind;
+float outdoorTemperature, outdoorHumidity, outdoorWind, outdoorPressure;
 unsigned long lastIndoor = 0, lastOutdoor = 0, lastAttempt = 0, lastWifiAttempt = 0;
 unsigned long lastDisplay = 0;
 bool attemptedOutdoor = false;
@@ -41,6 +43,14 @@ bool attemptedOutdoor = false;
 bool configured() {
   return WIFI_SSID[0] != '\0' && isfinite(LATITUDE) && isfinite(LONGITUDE) &&
          LATITUDE >= -90 && LATITUDE <= 90 && LONGITUDE >= -180 && LONGITUDE <= 180;
+}
+
+float toFahrenheit(float celsius) {
+  return celsius * 9.0F / 5.0F + 32.0F;
+}
+
+float toMilesPerHour(float kilometersPerHour) {
+  return kilometersPerHour * 0.621371F;
 }
 
 void readIndoor() {
@@ -63,8 +73,8 @@ void readIndoor() {
     Serial.println(F("ERROR: Invalid BME280 reading; retrying."));
     return;
   }
-  Serial.printf("Indoor: %.1f C, %.1f %% RH, %.1f hPa station pressure\n",
-                indoorTemperature, indoorHumidity, indoorPressure);
+  Serial.printf("Indoor: %.1f F, %.1f %% RH, %.1f hPa station pressure\n",
+                toFahrenheit(indoorTemperature), indoorHumidity, indoorPressure);
 }
 
 bool fetchOutdoor() {
@@ -83,7 +93,7 @@ bool fetchOutdoor() {
   url += String(LATITUDE, 5);
   url += "&longitude=";
   url += String(LONGITUDE, 5);
-  url += "&current=temperature_2m,relative_humidity_2m,wind_speed_10m&forecast_days=1";
+  url += "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,surface_pressure&forecast_days=1";
   if (!http.begin(client, url)) {
     Serial.println(F("ERROR: Could not initialize weather request."));
     return false;
@@ -119,6 +129,8 @@ bool fetchOutdoor() {
   const float temperature = current["temperature_2m"];
   const float humidity = current["relative_humidity_2m"];
   const float wind = current["wind_speed_10m"];
+  const float pressure = current["surface_pressure"].is<float>()
+                           ? current["surface_pressure"].as<float>() : NAN;
   if (!isfinite(temperature) || !isfinite(humidity) || !isfinite(wind) ||
       humidity < 0 || humidity > 100 || wind < 0) {
     Serial.println(F("ERROR: Weather response contains invalid values."));
@@ -127,32 +139,71 @@ bool fetchOutdoor() {
   outdoorTemperature = temperature;
   outdoorHumidity = humidity;
   outdoorWind = wind;
+  outdoorPressureValid = isfinite(pressure) && pressure > 0;
+  if (outdoorPressureValid) {
+    outdoorPressure = pressure;
+  } else {
+    Serial.println(F("ERROR: Outdoor surface pressure missing or invalid."));
+  }
   outdoorValid = true;
   lastOutdoor = millis();
-  Serial.printf("Outdoor model (%s UTC): %.1f C, %.0f %% RH, %.1f km/h wind\n",
-                current["time"].as<const char *>(), temperature, humidity, wind);
+  Serial.printf("Outdoor model (%s UTC): %.1f F, %.0f %% RH, %.1f mph wind",
+                current["time"].as<const char *>(), toFahrenheit(temperature), humidity,
+                toMilesPerHour(wind));
+  if (outdoorPressureValid) {
+    Serial.printf(", %.1f hPa surface pressure\n", outdoorPressure);
+  } else {
+    Serial.println(F(", surface pressure unavailable"));
+  }
   return true;
 }
 
 void updateDisplay() {
   if (!displayReady) return;
+  const bool outdoorPage = (millis() / DISPLAY_PAGE_INTERVAL) % 2 != 0;
   display.clearDisplay();
-  display.setCursor(0, 0);
-  display.println(F("INDOOR / OUTDOOR"));
-  if (indoorValid) {
-    display.printf("In: %.1f C  %.0f%%\n", indoorTemperature, indoorHumidity);
-    display.printf("P: %.1f hPa\n", indoorPressure);
+  display.fillRect(0, 0, 128, 12, SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_BLACK);
+  display.setCursor(3, 2);
+  display.print(outdoorPage ? F("OUTDOOR  MODEL") : F("INDOOR  SENSOR"));
+  display.setCursor(108, 2);
+  display.print(outdoorPage ? F("2/2") : F("1/2"));
+  display.setTextColor(SSD1306_WHITE);
+
+  const bool valid = outdoorPage ? outdoorValid : indoorValid;
+  if (valid) {
+    display.setTextSize(2);
+    display.setCursor(2, 18);
+    display.print(toFahrenheit(outdoorPage ? outdoorTemperature : indoorTemperature), 1);
+    const int16_t degreeX = display.getCursorX() + 3;
+    display.drawCircle(degreeX, 20, 2, SSD1306_WHITE);
+    display.setCursor(degreeX + 5, 18);
+    display.print(F("F"));
+
+    display.setTextSize(1);
+    display.setCursor(2, outdoorPage ? 38 : 43);
+    display.printf("Humidity: %.0f%%", outdoorPage ? outdoorHumidity : indoorHumidity);
+    if (outdoorPage) {
+      display.setCursor(2, 47);
+      display.printf("Wind: %.1f mph", toMilesPerHour(outdoorWind));
+      display.setCursor(90, 38);
+      display.printf("%lum", (millis() - lastOutdoor) / 60000UL);
+      display.setCursor(2, 56);
+      if (outdoorPressureValid) {
+        display.printf("Pressure: %.1f hPa", outdoorPressure);
+      } else {
+        display.print(F("Pressure: --"));
+      }
+    } else {
+      display.setCursor(2, 54);
+      display.printf("Pressure: %.1f hPa", indoorPressure);
+    }
   } else {
-    display.println(F("In: sensor error"));
-    display.println();
-  }
-  if (outdoorValid) {
-    display.printf("Out: %.1f C  %.0f%%\n", outdoorTemperature, outdoorHumidity);
-    display.printf("Wind: %.1f km/h\n", outdoorWind);
-    display.printf("Fetched %lu min ago\n", (millis() - lastOutdoor) / 60000UL);
-  } else {
-    display.println(F("Out: unavailable"));
-    display.println(F("Check serial status"));
+    display.setCursor(2, 22);
+    display.println(outdoorPage ? F("Weather unavailable") : F("Sensor unavailable"));
+    display.setCursor(2, 43);
+    display.print(F("Check serial status"));
   }
   display.display();
 }
@@ -166,6 +217,7 @@ void setup() {
   if (displayReady) {
     display.setTextSize(1);
     display.setTextColor(SSD1306_WHITE);
+    display.setTextWrap(false);
   } else {
     Serial.println(F("ERROR: OLED not found or allocation failed; serial only."));
   }
