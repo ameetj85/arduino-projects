@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1600" viewBox="0 0 1720 1600" role="img" aria-labelledby="title desc">
   <title id="title">ESP32 weather station: physical breadboard layout</title>
-  <desc id="desc">Top view of a 50-row breadboard with a 30-pin ESP32 DevKit V1 across the center gap, an Adafruit BME280 breakout at rows 28 through 34, and a four-pin SSD1306 OLED at rows 43 through 46. Colored jumper wires connect their labeled pins. An accompanying table lists the exact hole and rail connections.</desc>
+  <desc id="desc">Top view of a 50-row breadboard with a 30-pin ESP32 DevKit V1 across the center gap, a six-pin GY-BM ME/PM 280 sensor at rows 28 through 33, and a four-pin SSD1306 OLED at rows 43 through 46. CSB is connected to 3.3 volts and SDO to ground for I2C address 0x76. Colored jumper wires connect their labeled pins. An accompanying table lists the exact hole and rail connections.</desc>
   <defs>
     <pattern id="holes" x="0" y="180" width="1000" height="24" patternUnits="userSpaceOnUse">
       <g fill="#68717a">
@@ -52,8 +52,8 @@
   <g class="rownum">
     <text x="433" y="197">1</text><text x="433" y="293">5</text><text x="433" y="413">10</text>
     <text x="433" y="533">15</text><text x="433" y="653">20</text><text x="433" y="773">25</text>
-    <text x="433" y="845">28</text><text x="433" y="893">30</text><text x="433" y="917">31</text>
-    <text x="433" y="965">33</text><text x="433" y="989">34</text><text x="433" y="1013">35</text>
+    <text x="433" y="845">28</text><text x="433" y="869">29</text><text x="433" y="893">30</text><text x="433" y="917">31</text>
+    <text x="433" y="941">32</text><text x="433" y="965">33</text><text x="433" y="1013">35</text>
     <text x="433" y="1133">40</text><text x="433" y="1205">43</text><text x="433" y="1229">44</text>
     <text x="433" y="1253">45</text><text x="433" y="1277">46</text><text x="433" y="1373">50</text>
   </g>
@@ -74,23 +74,21 @@
   <text x="758" y="605" class="pintext" text-anchor="end">GND</text>
   <text x="758" y="629" class="pintext" text-anchor="end">3V3</text>
 
-  <!-- BME280: a rotated Adafruit breakout, header in E28-E34. -->
-  <rect x="640" y="817" width="184" height="194" rx="10" fill="#163943" stroke="#0a2229" stroke-width="3"/>
-  <text x="724" y="835" fill="white" font-size="15" font-weight="bold">BME280</text>
-  <rect x="740" y="865" width="55" height="55" rx="5" fill="#aeb6b8" stroke="#e1e6e8" stroke-width="2"/>
-  <circle cx="768" cy="892" r="4" fill="#495458"/>
-  <text x="736" y="958" fill="#d8eeee" font-size="11">Adafruit</text>
+  <!-- Six-pin GY-BM ME/PM 280 breakout, header in E28-E33. -->
+  <rect x="640" y="817" width="184" height="168" rx="10" fill="#572361" stroke="#321038" stroke-width="3"/>
+  <text x="728" y="850" fill="white" font-size="15" font-weight="bold">GY-BM</text>
+  <text x="724" y="870" fill="white" font-size="13">ME/PM 280</text>
+  <circle cx="775" cy="903" r="18" fill="#c6b4c7" stroke="#e6d5aa" stroke-width="5"/>
+  <circle cx="775" cy="954" r="18" fill="#c6b4c7" stroke="#e6d5aa" stroke-width="5"/>
   <g fill="#d7ba6a" stroke="#4d421c" stroke-width="2">
     <circle cx="651" cy="840" r="7"/><circle cx="651" cy="864" r="7"/>
     <circle cx="651" cy="888" r="7"/><circle cx="651" cy="912" r="7"/>
     <circle cx="651" cy="936" r="7"/><circle cx="651" cy="960" r="7"/>
-    <circle cx="651" cy="984" r="7"/>
   </g>
   <g class="pintext">
-    <text x="668" y="845">VIN</text><text x="668" y="869">3Vo</text>
-    <text x="668" y="893">GND</text><text x="668" y="917">SCK</text>
-    <text x="668" y="941">SDO</text><text x="668" y="965">SDI</text>
-    <text x="668" y="989">CS</text>
+    <text x="668" y="845">VCC</text><text x="668" y="869">GND</text>
+    <text x="668" y="893">SCL</text><text x="668" y="917">SDA</text>
+    <text x="668" y="941">CSB</text><text x="668" y="965">SDO</text>
   </g>
 
   <!-- OLED: this particular four-pin order is GND, VCC, SCL, SDA. -->
@@ -115,34 +113,38 @@
     <path d="M795 624 H855" stroke="#ca3030"/>
     <path d="M795 600 H880" stroke="#2764b3"/>
     <path d="M555 840 H480" stroke="#ca3030"/>
-    <path d="M555 888 H505" stroke="#2764b3"/>
+    <path d="M555 864 H505" stroke="#2764b3"/>
+    <path d="M555 936 H480" stroke="#ca3030"/>
+    <path d="M555 960 H505" stroke="#2764b3"/>
     <path d="M555 1200 H505" stroke="#2764b3"/>
     <path d="M555 1224 H480" stroke="#ca3030"/>
-    <path d="M795 312 C1000 280 1025 748 819 780 C700 785 620 775 594 805 C575 831 582 886 603 912" stroke="#c6790c"/>
-    <path d="M795 384 C980 394 1000 778 811 797 C700 808 610 800 580 830 C562 880 575 942 603 960" stroke="#16803c"/>
-    <path d="M627 912 C610 934 520 945 520 1015 V1238 C520 1247 570 1248 603 1248" stroke="#c6790c"/>
-    <path d="M627 960 C610 982 535 1000 535 1050 V1265 C535 1272 575 1272 603 1272" stroke="#16803c"/>
+    <path d="M795 312 C1000 280 1025 748 819 780 C700 785 620 775 594 805 C575 831 582 870 603 888" stroke="#c6790c"/>
+    <path d="M795 384 C980 394 1000 778 811 797 C700 808 610 800 580 830 C562 855 575 900 603 912" stroke="#16803c"/>
+    <path d="M627 888 C610 905 520 945 520 1015 V1238 C520 1247 570 1248 603 1248" stroke="#c6790c"/>
+    <path d="M627 912 C610 930 535 1000 535 1050 V1265 C535 1272 575 1272 603 1272" stroke="#16803c"/>
   </g>
   <g class="plug">
     <g fill="#ca3030">
       <circle cx="480" cy="192" r="6"/><circle cx="855" cy="192" r="6"/>
       <circle cx="795" cy="624" r="6"/><circle cx="855" cy="624" r="6"/>
       <circle cx="555" cy="840" r="6"/><circle cx="480" cy="840" r="6"/>
+      <circle cx="555" cy="936" r="6"/><circle cx="480" cy="936" r="6"/>
       <circle cx="555" cy="1224" r="6"/><circle cx="480" cy="1224" r="6"/>
     </g>
     <g fill="#2764b3">
       <circle cx="505" cy="216" r="6"/><circle cx="880" cy="216" r="6"/>
       <circle cx="795" cy="600" r="6"/><circle cx="880" cy="600" r="6"/>
-      <circle cx="555" cy="888" r="6"/><circle cx="505" cy="888" r="6"/>
+      <circle cx="555" cy="864" r="6"/><circle cx="505" cy="864" r="6"/>
+      <circle cx="555" cy="960" r="6"/><circle cx="505" cy="960" r="6"/>
       <circle cx="555" cy="1200" r="6"/><circle cx="505" cy="1200" r="6"/>
     </g>
     <g fill="#c6790c">
-      <circle cx="795" cy="312" r="6"/><circle cx="603" cy="912" r="6"/>
-      <circle cx="627" cy="912" r="6"/><circle cx="603" cy="1248" r="6"/>
+      <circle cx="795" cy="312" r="6"/><circle cx="603" cy="888" r="6"/>
+      <circle cx="627" cy="888" r="6"/><circle cx="603" cy="1248" r="6"/>
     </g>
     <g fill="#16803c">
-      <circle cx="795" cy="384" r="6"/><circle cx="603" cy="960" r="6"/>
-      <circle cx="627" cy="960" r="6"/><circle cx="603" cy="1272" r="6"/>
+      <circle cx="795" cy="384" r="6"/><circle cx="603" cy="912" r="6"/>
+      <circle cx="627" cy="912" r="6"/><circle cx="603" cy="1272" r="6"/>
     </g>
   </g>
 
@@ -151,8 +153,8 @@
   <g class="detail">
     <text x="60" y="314">ESP32: USB at bottom.</text>
     <text x="60" y="339">Headers in A5–A19 and I5–I19.</text>
-    <text x="60" y="379">BME280: header in E28–E34.</text>
-    <text x="60" y="404">VIN at row 28; CS at row 34.</text>
+    <text x="60" y="379">6-pin sensor: E28–E33.</text>
+    <text x="60" y="404">VCC at row 28; SDO at row 33.</text>
     <text x="60" y="444">OLED: header in E43–E46.</text>
     <text x="60" y="469">This example is GND, VCC,</text>
     <text x="60" y="494">SCL, SDA from top to bottom.</text>
@@ -162,43 +164,46 @@
     <text x="60" y="624">their bodies may look different.</text>
   </g>
 
-  <rect x="1050" y="190" width="620" height="945" rx="12" fill="white" stroke="#ccd5df"/>
+  <rect x="1050" y="190" width="620" height="1005" rx="12" fill="white" stroke="#ccd5df"/>
   <text x="1080" y="231" class="heading">2. Insert each jumper</text>
   <text x="1080" y="264" class="detail">Each entry is one male-to-male jumper.</text>
   <g font-size="18">
     <text x="1080" y="317" fill="#bc2929" font-weight="bold">RED · 3.3 V</text>
     <text x="1080" y="348">J19 (ESP32 3V3) → right + rail</text>
     <text x="1080" y="379">Right + rail → left + rail</text>
-    <text x="1080" y="410">Left + rail → A28 (BME VIN)</text>
-    <text x="1080" y="441">Left + rail → A44 (OLED VCC)</text>
+    <text x="1080" y="410">Left + rail → A28 (sensor VCC)</text>
+    <text x="1080" y="441">Left + rail → A32 (sensor CSB)</text>
+    <text x="1080" y="472">Left + rail → A44 (OLED VCC)</text>
 
-    <text x="1080" y="500" fill="#2352a3" font-weight="bold">BLUE · GROUND</text>
-    <text x="1080" y="531">J18 (ESP32 GND) → right − rail</text>
-    <text x="1080" y="562">Right − rail → left − rail</text>
-    <text x="1080" y="593">Left − rail → A30 (BME GND)</text>
-    <text x="1080" y="624">Left − rail → A43 (OLED GND)</text>
+    <text x="1080" y="520" fill="#2352a3" font-weight="bold">BLUE · GROUND</text>
+    <text x="1080" y="551">J18 (ESP32 GND) → right − rail</text>
+    <text x="1080" y="582">Right − rail → left − rail</text>
+    <text x="1080" y="613">Left − rail → A29 (sensor GND)</text>
+    <text x="1080" y="644">Left − rail → A33 (sensor SDO)</text>
+    <text x="1080" y="675">Left − rail → A43 (OLED GND)</text>
 
-    <text x="1080" y="683" fill="#a76100" font-weight="bold">ORANGE · SCL / CLOCK</text>
-    <text x="1080" y="714">J6 (ESP32 D22) → C31 (BME SCK)</text>
-    <text x="1080" y="745">D31 (BME SCK row) → C45 (OLED SCL)</text>
+    <text x="1080" y="723" fill="#a76100" font-weight="bold">ORANGE · SCL / CLOCK</text>
+    <text x="1080" y="754">J6 (ESP32 D22) → C30 (sensor SCL)</text>
+    <text x="1080" y="785">D30 (sensor SCL row) → C45 (OLED SCL)</text>
 
-    <text x="1080" y="804" fill="#08752f" font-weight="bold">GREEN · SDA / DATA</text>
-    <text x="1080" y="835">J9 (ESP32 D21) → C33 (BME SDI)</text>
-    <text x="1080" y="866">D33 (BME SDI row) → C46 (OLED SDA)</text>
+    <text x="1080" y="833" fill="#08752f" font-weight="bold">GREEN · SDA / DATA</text>
+    <text x="1080" y="864">J9 (ESP32 D21) → C31 (sensor SDA)</text>
+    <text x="1080" y="895">D31 (sensor SDA row) → C46 (OLED SDA)</text>
   </g>
-  <line x1="1080" y1="901" x2="1640" y2="901" stroke="#d5dde5"/>
-  <text x="1080" y="937" class="detail">A–E connect within each numbered row.</text>
-  <text x="1080" y="965" class="detail">F–J connect separately; the center gap isolates them.</text>
-  <text x="1080" y="1005" class="detail">Colored circles are jumper ends. A wire passing over</text>
-  <text x="1080" y="1033" class="detail">another hole or wire does not make a connection.</text>
-  <text x="1080" y="1073" class="detail">Leave BME 3Vo, SDO and CS unconnected.</text>
-  <text x="1080" y="1101" class="detail">Bridge any breaks in the power rails.</text>
+  <line x1="1080" y1="920" x2="1640" y2="920" stroke="#d5dde5"/>
+  <text x="1080" y="956" class="detail">A–E connect within each numbered row.</text>
+  <text x="1080" y="984" class="detail">F–J connect separately; the center gap isolates them.</text>
+  <text x="1080" y="1024" class="detail">Colored circles are jumper ends. A wire passing over</text>
+  <text x="1080" y="1052" class="detail">another hole or wire does not make a connection.</text>
+  <text x="1080" y="1092" class="detail">CSB = 3V3 (I2C); SDO = GND (address 0x76).</text>
+  <text x="1080" y="1120" class="detail">Bridge any breaks in the power rails.</text>
+  <text x="1080" y="1155" class="detail">Relocate parts or adapt rows from your photograph.</text>
 
-  <rect x="1050" y="1160" width="620" height="205" rx="12" fill="#fff4e3" stroke="#e2bb79"/>
-  <text x="1080" y="1200" class="heading">Check before powering</text>
-  <text x="1080" y="1236" class="detail">Both modules and I2C pull-ups must use 3.3 V.</text>
-  <text x="1080" y="1266" class="detail">Do not connect ESP32 VIN / 5V to either module.</text>
-  <text x="1080" y="1296" class="detail">Confirm pin labels, rail continuity and no 3V3–GND short.</text>
-  <text x="1080" y="1326" class="detail">See the README if the header order or fit differs.</text>
+  <rect x="1050" y="1220" width="620" height="205" rx="12" fill="#fff4e3" stroke="#e2bb79"/>
+  <text x="1080" y="1260" class="heading">Check before powering</text>
+  <text x="1080" y="1296" class="detail">Both modules and I2C pull-ups must use 3.3 V.</text>
+  <text x="1080" y="1326" class="detail">Do not connect ESP32 VIN / 5V to either module.</text>
+  <text x="1080" y="1356" class="detail">Confirm pin labels, rail continuity and no 3V3–GND short.</text>
+  <text x="1080" y="1386" class="detail">See the README if the header order or fit differs.</text>
   <text x="440" y="1480" font-size="16">Rows 1–50 shown; use a 50-row or larger breadboard.</text>
 </svg>
