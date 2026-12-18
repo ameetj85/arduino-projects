@@ -1,0 +1,5 @@
+# Arduino build output (arduino-cli, Arduino IDE "Export Compiled Binary")
+build/
+
+# Private Wi-Fi details (copy secrets.example.h to secrets.h)
+secrets.h
