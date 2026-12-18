@@ -29,8 +29,12 @@
 #include <Audio.h>
 
 // ---------- 1. Your Wi-Fi (2.4 GHz only) ----------
-const char *WIFI_SSID     = "your-network-name";
-const char *WIFI_PASSWORD = "your-password";
+// Copy secrets.example.h to secrets.h and put your details there.
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#include "secrets.example.h"
+#endif
 
 // ---------- 2. Your stations ----------
 // http:// or https://, in MP3, AAC, FLAC, Opus, Vorbis or HLS (.m3u8)
@@ -55,12 +59,12 @@ const int STATION_COUNT = sizeof(STATIONS) / sizeof(STATIONS[0]);
 const int PIN_I2S_LRC  = 4;
 const int PIN_I2S_BCLK = 5;
 const int PIN_I2S_DIN  = 6;
-const int PIN_SDA      = 47;
-const int PIN_SCL      = 21;
-const int PIN_PREV     = 1;
-const int PIN_NEXT     = 2;
-const int PIN_VOL_DOWN = 42;
-const int PIN_VOL_UP   = 41;
+const int PIN_SDA      = 8;
+const int PIN_SCL      = 9;
+const int PIN_PREV     = 15;
+const int PIN_NEXT     = 16;
+const int PIN_VOL_DOWN = 17;
+const int PIN_VOL_UP   = 18;
 
 // ---------- 4. Settings ----------
 const uint8_t  OLED_ADDRESS   = 0x3C;       // some modules use 0x3D
