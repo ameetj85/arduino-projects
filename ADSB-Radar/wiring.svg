@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Wiring: one USB-C cable from a computer or 5 V supply to the display board; aircraft data arrives over Wi-Fi">
+  <rect width="960" height="500" fill="#ffffff"/>
+  <text x="480" y="40" font-size="24" font-weight="700" text-anchor="middle" fill="#1b2a33">Air traffic radar: one USB-C cable, no other wiring</text>
+
+  <!-- USB source -->
+  <rect x="40" y="215" width="190" height="110" rx="10" fill="#eef2f5" stroke="#50626e" stroke-width="2"/>
+  <text x="135" y="258" font-size="17" font-weight="700" text-anchor="middle" fill="#1b2a33">Computer</text>
+  <text x="135" y="280" font-size="14" text-anchor="middle" fill="#1b2a33">to upload the sketch, or a</text>
+  <text x="135" y="300" font-size="14" text-anchor="middle" fill="#1b2a33">5 V / 2 A USB supply</text>
+
+  <!-- Cable -->
+  <path d="M230 270 H402" fill="none" stroke="#1b2a33" stroke-width="9"/>
+  <rect x="384" y="258" width="38" height="24" rx="5" fill="#50626e"/>
+  <text x="308" y="246" font-size="15" font-weight="700" text-anchor="middle" fill="#1b2a33">USB-C data cable</text>
+  <text x="308" y="302" font-size="13" text-anchor="middle" fill="#50626e">power + upload</text>
+
+  <!-- Board -->
+  <rect x="420" y="150" width="340" height="240" rx="12" fill="#20262b" stroke="#0d1113" stroke-width="2"/>
+  <rect x="440" y="170" width="300" height="180" fill="#03110a" stroke="#1e8232"/>
+  <circle cx="515" cy="260" r="62" fill="none" stroke="#6ef078" stroke-width="2"/>
+  <circle cx="515" cy="260" r="31" fill="none" stroke="#1e8232"/>
+  <path d="M515 260 L515 198 A62 62 0 0 1 569 229 Z" fill="#0abe32" opacity=".55"/>
+  <path d="M453 260 H577 M515 198 V322" stroke="#1e8232"/>
+  <circle cx="545" cy="235" r="4" fill="#3c96ff"/><circle cx="490" cy="285" r="4" fill="#3c96ff"/>
+  <path d="M595 190 H725 M595 206 H725 M595 222 H725 M595 238 H725 M595 254 H725" stroke="#e1ebe1" stroke-width="4"/>
+  <text x="660" y="316" font-size="24" text-anchor="middle" fill="#f0e65a" font-family="Consolas, monospace">10:22:37</text>
+  <text x="590" y="376" font-size="14" text-anchor="middle" fill="#ffffff">7.0" 800x480 ESP32-S3 board (DIS08070H)</text>
+
+  <!-- Wi-Fi -->
+  <path d="M760 250 H822" stroke="#2468a8" stroke-width="3" stroke-dasharray="7 6" fill="none"/>
+  <text x="791" y="238" font-size="13" text-anchor="middle" fill="#2468a8">Wi-Fi</text>
+  <rect x="822" y="195" width="122" height="110" rx="10" fill="#eaf2fa" stroke="#2468a8" stroke-width="2"/>
+  <text x="883" y="228" font-size="15" font-weight="700" text-anchor="middle" fill="#1b2a33">2.4 GHz router</text>
+  <text x="883" y="252" font-size="13" text-anchor="middle" fill="#1b2a33">ADS-B data</text>
+  <text x="883" y="271" font-size="13" text-anchor="middle" fill="#1b2a33">(HTTPS)</text>
+  <text x="883" y="290" font-size="13" text-anchor="middle" fill="#1b2a33">and time (NTP)</text>
+
+  <text x="480" y="436" font-size="15" text-anchor="middle" fill="#1b2a33">The LCD and its backlight are already connected to the ESP32-S3 inside the board.</text>
+  <text x="480" y="460" font-size="15" text-anchor="middle" fill="#1b2a33">Leave the GPIO, UART, I2C, speaker and battery connectors empty.</text>
+</svg>
