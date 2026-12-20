@@ -90,6 +90,10 @@ SET 2026-12-16 14:30:00
 The DS3231 stores UTC, and the sketch converts it to local time. Daylight saving
 is applied automatically from `TIME_ZONE`.
 
+The sketch prints the local date and time to the Serial Monitor every five
+seconds, for example `2026-12-16 14:30:00 EST`. Change `PRINT_INTERVAL` near the
+top of the sketch to adjust how often.
+
 ## Customize
 
 | To change | Edit |
