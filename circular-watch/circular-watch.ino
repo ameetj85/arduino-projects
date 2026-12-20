@@ -7,6 +7,7 @@
 //
 // To set the clock, send this in the Serial Monitor (115200 baud, newline):
 //   SET 2026-12-16 14:30:00        (24-hour local time)
+// The sketch also prints the local date and time every few seconds.
 
 #include <Adafruit_GC9A01A.h>
 #include <RTClib.h>
@@ -32,6 +33,8 @@ constexpr int8_t RTC_SCL  = 22;
 
 constexpr uint32_t TFT_SPI_HZ = 27000000;  // lower this if the picture is corrupt
 constexpr uint8_t ROTATION = 0;            // 0-3, quarter turns
+
+constexpr unsigned long PRINT_INTERVAL = 5000;  // ms between times sent over serial
 // ---------------------------------------------------------------------------
 
 constexpr unsigned long POLL_INTERVAL = 50;
@@ -80,20 +83,26 @@ void connectRtc() {
   }
 }
 
-WatchTime readTime() {
-  WatchTime result = {};
-  if (!rtcReady) return result;
+// Returns false if the RTC is missing or holds an invalid time.
+bool readLocalTime(struct tm &local) {
+  if (!rtcReady) return false;
   if (!rtcResponds()) {
     rtcReady = false;
     Serial.println(F("ERROR: DS3231 stopped responding."));
-    return result;
+    return false;
   }
   const DateTime utc = rtc.now();
-  if (!utc.isValid()) return result;
+  if (!utc.isValid()) return false;
 
   const time_t seconds = utc.unixtime();
-  struct tm local;
   localtime_r(&seconds, &local);
+  return true;
+}
+
+WatchTime readTime() {
+  WatchTime result = {};
+  struct tm local;
+  if (!readLocalTime(local)) return result;
   result.valid = true;
   result.hour = local.tm_hour;
   result.minute = local.tm_min;
@@ -101,6 +110,15 @@ WatchTime readTime() {
   result.day = local.tm_mday;
   result.weekday = local.tm_wday;
   return result;
+}
+
+// Example: 2026-12-16 14:30:00 EST
+void printTime() {
+  struct tm local;
+  if (!readLocalTime(local)) return;
+  char text[40];
+  strftime(text, sizeof(text), "%Y-%m-%d %H:%M:%S %Z", &local);
+  Serial.println(text);
 }
 
 void showWatch(const WatchTime &t) {
@@ -162,7 +180,7 @@ void setup() {
 }
 
 void loop() {
-  static unsigned long lastPoll = 0, lastRetry = 0;
+  static unsigned long lastPoll = 0, lastRetry = 0, lastPrint = 0;
   static WatchTime shown = {};
 
   handleSerial();
@@ -171,6 +189,10 @@ void loop() {
   if (!rtcReady && now - lastRetry >= RTC_RETRY_INTERVAL) {
     lastRetry = now;
     connectRtc();
+  }
+  if (now - lastPrint >= PRINT_INTERVAL) {
+    lastPrint = now;
+    printTime();
   }
   if (!redraw && now - lastPoll < POLL_INTERVAL) return;
   lastPoll = now;
