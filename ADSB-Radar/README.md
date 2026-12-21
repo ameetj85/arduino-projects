@@ -24,6 +24,34 @@ Dot colours show altitude: **orange** below 10,000 ft, **green** from 10,000 to
 30,000 ft, **blue** above that, and **grey** if the aircraft does not report it.
 `--` in the table means the value was not received.
 
+**The RANGE/AC chart** (top right of the dial) shows how many aircraft are near,
+middling and far. Each of its three columns covers one third of the range. The
+number under a column is the outer edge of its band in km, so with the default
+100 km range they read `33`, `67` and `100`. A column is a stack of short green
+bars, and more bars means more aircraft in that band. A column holds at most 8
+bars. If no band has more than 8 aircraft, one bar is one aircraft. If any band
+has more, each bar stands for several aircraft (for example 3 each when the
+busiest band has 20), so the columns then show the bands relative to each other.
+
+The chart counts every aircraft in range from the latest download, not only the
+dots the sweep has lit, and it updates every 10 seconds. Direction and altitude
+are ignored. The three bands add up to the **AC:** number at the top left. A tall
+first column means traffic is close overhead, for example aircraft climbing out
+of a nearby airport.
+
+**The SWEEP gauge** (bottom right of the dial) shows which way the sweep line is
+pointing right now. The arrow in the small circle points the same way as the line,
+and the yellow number is that direction as a compass bearing: `000` is north (up),
+`090` east, `180` south and `270` west. The line turns clockwise once per sweep
+time (6 seconds by default, about 60° per second), so the number counts from `000`
+to `359` and starts again.
+
+The sweep is only a visual effect timed by the board's clock, not a real antenna.
+Aircraft data arrives over the Internet every 10 seconds, whatever the sweep is
+doing. It does help you read the dial, though. A dot lights up when the line crosses
+its bearing, so an aircraft due east of your home flashes when SWEEP reads about
+`090`.
+
 ## Parts
 
 - **7.0" 800x480 ESP32-S3 display board, part number DIS08070H**, sold as IDEAQUX
