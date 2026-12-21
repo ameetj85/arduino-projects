@@ -153,6 +153,24 @@ inline void drawRadarBackground(LGFX_Sprite &g, float rangeKm) {
   g.drawCircle(364, 436, 20, C_GREEN);
 }
 
+// Airports as small hollow squares with their codes, added to the background.
+// Red, unlike any altitude colour, so they are easy to tell from aircraft.
+inline void drawAirports(LGFX_Sprite &g, const RadarConfig &cfg, const Airport *airports,
+                         size_t n) {
+  constexpr uint16_t C_AIRPORT = C_RED;
+  for (size_t i = 0; i < n; i++) {
+    float km, deg;
+    locate(cfg.homeLat, cfg.homeLon, airports[i].lat, airports[i].lon, km, deg);
+    const float r = DIAL_R * km / cfg.rangeKm;
+    if (r > DIAL_R - 6) continue;  // beyond the range, or on the rim
+    const int x = polarX(DIAL_X, r, deg), y = polarY(DIAL_Y, r, deg);
+    g.drawRect(x - 3, y - 3, 7, 7, C_AIRPORT);
+    const int w = 6 * strlen(airports[i].code);
+    const bool left = x + 7 + w > DIAL_X + sqrtf(DIAL_R * DIAL_R - (y - DIAL_Y) * (y - DIAL_Y)) - 4;
+    text(g, airports[i].code, left ? x - 6 - w : x + 7, y - 3, C_AIRPORT);
+  }
+}
+
 inline void drawRadarBand(LGFX_Sprite &g, int oy, const uint16_t *background,
                           const Contacts &contacts, const AircraftList &live,
                           const RadarConfig &cfg, float sweepDeg, uint32_t now,
