@@ -14,7 +14,7 @@ server reply. It is not a photo of the board.*
 | Area | Meaning |
 |---|---|
 | **REAL ADS-B** / **AC** | Data status and number of aircraft in range. The status turns red and reads `NO WI-FI` or `NO DATA` when something is wrong. |
-| **Radar dial** | Your home is the centre and north (0°) is up. Each ring is one fifth of the range. |
+| **Radar dial** | Your home is the centre and north (0°) is up. Each ring is one fifth of the range. Red squares with codes mark the airports listed in `secrets.h`. |
 | **RANGE/AC** | How many aircraft are in the near, middle and far third of the range. |
 | **Compass**, **SWEEP** | Orientation, and the current angle of the sweep line. |
 | **DETECTED AIRCRAFT** | The 12 nearest aircraft, closest first: callsign, distance (km), altitude (ft), ground speed (knots), aircraft type, latitude and longitude. |
@@ -48,9 +48,8 @@ the USB-C cable is the only connection.
    (tested with 3.3.12).
 2. In the Library Manager, install **LovyanGFX** (tested with 1.3.1) and
    **ArduinoJson** version 7 (tested with 7.4.3).
-3. Copy `secrets.example.h` to `secrets.h` in the same folder. Fill in your Wi-Fi
-   name and password, home name, latitude, longitude and time zone. To find your
-   coordinates, right-click your home in Google Maps. Git ignores `secrets.h`.
+3. Create `secrets.h` and fill in your details, as described in
+   [Your details (secrets.h)](#your-details-secretsh) below.
 4. Open `ADSB-Radar.ino` and set these in the **Tools** menu:
 
    | Setting | Value |
@@ -73,6 +72,82 @@ arduino-cli upload --fqbn esp32:esp32:esp32s3:PSRAM=opi,FlashSize=4M,PartitionSc
 
 The dial appears at once. Aircraft follow after Wi-Fi connects, the first download
 finishes and the sweep reaches them.
+
+## Your details (secrets.h)
+
+Your Wi-Fi password and home location live in `secrets.h`, which Git ignores so
+they are never committed. The sketch will not compile until this file exists.
+
+1. In the sketch folder, copy `secrets.example.h` and name the copy `secrets.h`:
+
+   ```text
+   copy secrets.example.h secrets.h      (Windows)
+   cp secrets.example.h secrets.h        (macOS / Linux)
+   ```
+
+2. Open `secrets.h` (in the Arduino IDE it appears as a tab next to the sketch)
+   and change each value below. Keep the quotes around text values, and the
+   semicolon at the end of each line.
+
+| Value | Type | What to enter | Example |
+|---|---|---|---|
+| `WIFI_SSID` | text | The exact name of your Wi-Fi network. It must be 2.4 GHz; the board cannot join 5 GHz networks. Names are case-sensitive. | `"MyHomeWiFi"` |
+| `WIFI_PASSWORD` | text | The Wi-Fi password. Use `""` for an open network. | `"correct-horse-battery"` |
+| `HOME_NAME` | text | A label for the radar's centre, shown on screen. Up to 20 characters; capitals look best. | `"OHRID"` |
+| `HOME_LAT` | number | Latitude of the centre in decimal degrees, −90 to 90. **South is negative.** | `41.1171` |
+| `HOME_LON` | number | Longitude of the centre in decimal degrees, −180 to 180. **West is negative.** | `20.8016` |
+| `TIME_ZONE` | text | Your POSIX time-zone string, including daylight-saving rules (see the list below). | `"CET-1CEST,M3.5.0,M10.5.0/3"` |
+| `AIRPORTS` | list | Airports to mark on the dial, one `{"CODE", latitude, longitude},` per line. The code is up to 4 characters (IATA such as `"JFK"` or ICAO such as `"KJFK"`). Airports outside the radar's range are skipped. Keep at least one line. | `{"OHD", 41.1800, 20.7423},` |
+
+**Finding coordinates.** In Google Maps, right-click your home (or a nearby
+landmark, for privacy) and click the numbers at the top of the menu to copy them,
+for example `40.7128, -74.0060`. The first number is `HOME_LAT`, the second is
+`HOME_LON`. Do the same for each airport. Four decimal places (about 10 m) is
+plenty. Use a dot as the decimal separator, never a comma, and do not write N/S/E/W
+or degree signs.
+
+**Time-zone strings.** The format is the zone's name, its offset *west* of UTC
+(so zones east of UTC are negative), then the daylight-saving rules. Common values:
+
+| Region | `TIME_ZONE` |
+|---|---|
+| US Eastern | `"EST5EDT,M3.2.0,M11.1.0"` |
+| US Central | `"CST6CDT,M3.2.0,M11.1.0"` |
+| US Mountain | `"MST7MDT,M3.2.0,M11.1.0"` |
+| US Arizona (no DST) | `"MST7"` |
+| US Pacific | `"PST8PDT,M3.2.0,M11.1.0"` |
+| UK and Ireland | `"GMT0BST,M3.5.0/1,M10.5.0"` |
+| Central Europe | `"CET-1CEST,M3.5.0,M10.5.0/3"` |
+| Eastern Europe | `"EET-2EEST,M3.5.0/3,M10.5.0/4"` |
+| India | `"IST-5:30"` |
+| Japan | `"JST-9"` |
+| Sydney / Melbourne | `"AEST-10AEDT,M10.1.0,M4.1.0/3"` |
+
+For other places, search for your city's "POSIX TZ string", or look it up in the
+[list of zones](https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv).
+
+A filled-in `secrets.h` for New York looks like this:
+
+```cpp
+#pragma once
+
+const char *WIFI_SSID     = "MyHomeWiFi";
+const char *WIFI_PASSWORD = "correct-horse-battery";
+
+const char  *HOME_NAME = "NEW YORK";
+const double HOME_LAT  = 40.7128;
+const double HOME_LON  = -74.0060;
+
+const char *TIME_ZONE = "EST5EDT,M3.2.0,M11.1.0";
+
+const Airport AIRPORTS[] = {
+  {"JFK", 40.6413, -73.7781},
+  {"LGA", 40.7769, -73.8740},
+  {"EWR", 40.6895, -74.1745},
+};
+```
+
+After changing `secrets.h`, upload the sketch again for the changes to take effect.
 
 ## Settings
 

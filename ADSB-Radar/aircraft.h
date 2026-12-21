@@ -39,6 +39,12 @@ struct RadarConfig {
   bool showGround;
 };
 
+// A fixed landmark drawn on the dial (listed in secrets.h).
+struct Airport {
+  const char *code;  // up to 4 characters, e.g. "JFK"
+  double lat, lon;
+};
+
 // Great-circle distance and initial bearing from home to a position.
 inline void locate(double lat0, double lon0, double lat, double lon,
                    float &distanceKm, float &bearing) {

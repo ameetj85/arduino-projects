@@ -14,3 +14,9 @@ const double HOME_LON  = 20.8016;
 //   US Eastern  "EST5EDT,M3.2.0,M11.1.0"     US Pacific "PST8PDT,M3.2.0,M11.1.0"
 //   UK          "GMT0BST,M3.5.0/1,M10.5.0"   India      "IST-5:30"
 const char *TIME_ZONE = "CET-1CEST,M3.5.0,M10.5.0/3";
+
+// Airports marked on the radar: code (up to 4 characters), latitude, longitude.
+// Ones beyond the radar's range are skipped. Keep at least one line.
+const Airport AIRPORTS[] = {
+  {"OHD", 41.1800, 20.7423},
+};

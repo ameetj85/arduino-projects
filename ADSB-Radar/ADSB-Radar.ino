@@ -193,6 +193,7 @@ void setup() {
       !reply.data || !listLock)
     halt("Not enough memory.");
   drawRadarBackground(background, CONFIG.rangeKm);
+  drawAirports(background, CONFIG, AIRPORTS, sizeof AIRPORTS / sizeof AIRPORTS[0]);
 
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
