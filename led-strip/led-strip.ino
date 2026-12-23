@@ -1,17 +1,25 @@
-// 16 x 16 WS2812B LED panel demo for an Arduino Uno R3 (or Nano)
+// 16 x 16 WS2812B LED panel demo for an Arduino Nano (ATmega328P, 5 V)
 //
-// Shows an orientation test at power-up, then cycles through five effects:
-// rainbow, plasma, fire, digital rain and scrolling text. Each effect runs
-// for EFFECT_SECONDS; a push button on D2 skips to the next one.
+// Shows an orientation test at power-up, then shows "I LOVE YOU LOLO" in a
+// tiny font that fits the whole panel. The message pauses, then slides off
+// in a random direction (sideways, up/down or diagonally) while a new copy
+// slides in, over and over (TEXT_ONLY = true).
+//
+// With TEXT_ONLY = false it cycles through six effects instead: rainbow,
+// plasma, fire, digital rain, large scrolling text and the moving message.
+// Each effect runs for EFFECT_SECONDS; a push button on D2 skips to the
+// next one.
 //
 // Library: FastLED (Library Manager -> "FastLED" by Daniel Garcia).
+// Board:   Tools > Board > Arduino Nano. Most clone Nanos also need
+//          Tools > Processor > "ATmega328P (Old Bootloader)" to upload.
 // Wiring:  see wiring.svg and README.md in this folder.
 
 #include <FastLED.h>
 
 // ---------------------------------------------------------------- settings --
-constexpr uint8_t  DATA_PIN   = 6;    // through a 330 ohm resistor to DIN
-constexpr uint8_t  BUTTON_PIN = 2;    // push button to GND (internal pull-up)
+constexpr uint8_t  DATA_PIN   = 6;    // Nano D6, through a 330 ohm resistor to DIN
+constexpr uint8_t  BUTTON_PIN = 2;    // Nano D2, push button to GND (internal pull-up)
 
 constexpr uint8_t  WIDTH    = 16;
 constexpr uint8_t  HEIGHT   = 16;
@@ -25,14 +33,47 @@ constexpr uint32_t MAX_MILLIAMPS = 3000;  // for a 5 V 4 A supply
 
 constexpr uint8_t EFFECT_SECONDS = 20;
 
-const char MESSAGE[] PROGMEM = "HELLO WORLD! 16X16 WS2812B ";
+// The message for the large scrolling-text effect. The trailing spaces are
+// the gap before it repeats. The font has capitals only, so lower-case
+// letters are shown as capitals.
+const char MESSAGE[] PROGMEM = "I LOVE YOU LOLO   ";
+
+// The message drawn to fit the whole 16 x 16 panel, for the moving-message
+// effect. Each string is one row of LEDs, top to bottom; each character is
+// one LED, left to right. '.' is off; a digit 1-4 is lit, and each digit
+// gets its own color (here, one per word).
+const char ART[16][17] PROGMEM = {
+  "1..2..222.2.2.22",
+  "1..2..2.2.2.2.2.",
+  "1..2..2.2.2.2.22",
+  "1..2..2.2.2.2.2.",
+  "1..22.222..2..22",
+  "................",
+  "..3.3.333.3.3...",
+  "..3.3.3.3.3.3...",
+  "...3..3.3.3.3...",
+  "...3..3.3.3.3...",
+  "...3..333.333...",
+  ".4..444.4..444..",
+  ".4..4.4.4..4.4..",
+  ".4..4.4.4..4.4..",
+  ".4..4.4.4..4.4..",
+  ".44.444.44.444..",
+};
+
+// true: show only the moving message (ART) and skip the other effects.
+// false: cycle through all six effects.
+constexpr bool TEXT_ONLY = true;
+
+constexpr uint16_t ART_PAUSE_MS = 1500;  // how long the whole message rests
+constexpr uint8_t  ART_GAP      = 4;     // blank pixels between copies
 
 // Panel layout. Most 16 x 16 panels are wired in a zigzag ("serpentine"):
 // the strip runs along row 0, turns, and runs back along row 1. If the
 // power-up test pattern looks wrong, change these (see README.md).
 constexpr bool SERPENTINE   = true;   // false: every row runs the same way
 constexpr bool COLUMN_MAJOR = false;  // true: strip runs up/down, not across
-constexpr bool FLIP_X       = false;  // mirror left <-> right
+constexpr bool FLIP_X       = true;   // mirror left <-> right
 constexpr bool FLIP_Y       = false;  // mirror top <-> bottom
 
 // ------------------------------------------------------------------ state --
@@ -172,24 +213,83 @@ void digitalRain() {
   }
 }
 
+// Scrolls MESSAGE right to left in an endless loop: as the end of the
+// message leaves the left edge, its start is already coming in on the right.
+// Each letter has its own color, and all the colors slowly cycle.
 void scrollText() {
-  static int16_t offset = WIDTH;
+  static int16_t offset = WIDTH;   // x position of the first letter
+  static uint8_t hue    = 0;       // rotates the colors over time
   const int16_t len   = strlen_P(MESSAGE);
-  const int16_t total = len * CHAR_PITCH;
+  const int16_t total = len * CHAR_PITCH;  // width of one copy of the message
   const int16_t y0    = (HEIGHT - 7 * SCALE) / 2;
 
   FastLED.clear();
-  for (int16_t i = 0; i < len; i++) {
-    int16_t x = offset + i * CHAR_PITCH;
-    if (x <= -CHAR_PITCH || x >= WIDTH) continue;  // off screen
-    drawChar(pgm_read_byte(&MESSAGE[i]), x, y0, CHSV(i * 23, 255, 255));
+  // Draw the message twice, end to end, so the loop has no blank gap.
+  for (int16_t copy = 0; copy < 2; copy++) {
+    for (int16_t i = 0; i < len; i++) {
+      int16_t x = offset + copy * total + i * CHAR_PITCH;
+      if (x <= -CHAR_PITCH || x >= WIDTH) continue;  // off screen
+      drawChar(pgm_read_byte(&MESSAGE[i]), x, y0, CHSV(hue + i * 40, 255, 255));
+    }
   }
-  if (--offset < -total) offset = WIDTH;
+  hue += 2;
+  if (--offset <= -total) offset += total;  // wrap seamlessly
+}
+
+// The ART message, repeated like tiles every ART_TILE pixels across and down,
+// so a new copy is always following the one leaving the screen. (ox, oy)
+// shifts the tiles; at (0, 0) one copy fills the screen exactly.
+constexpr uint8_t ART_TILE = WIDTH + ART_GAP;
+
+void drawArt(uint8_t ox, uint8_t oy, uint8_t hue) {
+  FastLED.clear();
+  for (uint8_t y = 0; y < HEIGHT; y++) {
+    uint8_t ay = (y + ART_TILE - oy) % ART_TILE;
+    if (ay >= HEIGHT) continue;                       // gap between copies
+    for (uint8_t x = 0; x < WIDTH; x++) {
+      uint8_t ax = (x + ART_TILE - ox) % ART_TILE;
+      if (ax >= WIDTH) continue;
+      char c = pgm_read_byte(&ART[ay][ax]);
+      if (c >= '1' && c <= '9') leds[XY(x, y)] = CHSV(hue + (c - '1') * 56, 255, 255);
+    }
+  }
+}
+
+// Shows the whole message for ART_PAUSE_MS, then moves it one full tile in a
+// random direction, one pixel per frame, so the next copy ends up exactly on
+// screen. Then it pauses again and picks a new direction.
+void wanderMessage() {
+  static const int8_t DIRS[8][2] = {
+    { -1,  0 }, { 1,  0 },   // left, right
+    {  0, -1 }, { 0,  1 },   // up, down
+    { -1, -1 }, { 1, -1 },   // diagonals
+    { -1,  1 }, { 1,  1 },
+  };
+  static uint8_t  ox = 0, oy = 0, dir = 0, stepsLeft = 0, hue = 0;
+  static uint32_t pauseStart = 0;
+  static bool     paused = false;
+
+  hue++;                                              // colors keep cycling
+  if (stepsLeft == 0) {                               // message is whole
+    if (!paused) { paused = true; pauseStart = millis(); }
+    else if (millis() - pauseStart >= ART_PAUSE_MS) {
+      uint8_t d;
+      do { d = random8(8); } while (d == dir);       // a new direction
+      dir = d;
+      stepsLeft = ART_TILE;
+      paused = false;
+    }
+  } else {
+    ox = (ox + ART_TILE + DIRS[dir][0]) % ART_TILE;
+    oy = (oy + ART_TILE + DIRS[dir][1]) % ART_TILE;
+    stepsLeft--;
+  }
+  drawArt(ox, oy, hue);
 }
 
 typedef void (*Effect)();
-const Effect   EFFECTS[]  = { rainbow, plasma, fire, digitalRain, scrollText };
-const uint8_t  FRAME_MS[] = { 20,      20,     30,   70,          60 };
+const Effect   EFFECTS[]  = { rainbow, plasma, fire, digitalRain, scrollText, wanderMessage };
+const uint8_t  FRAME_MS[] = { 20,      20,     30,   70,          60,         70 };
 constexpr uint8_t NUM_EFFECTS = sizeof(EFFECTS) / sizeof(EFFECTS[0]);
 
 // ------------------------------------------------------------ main code --
@@ -224,7 +324,7 @@ void setup() {
          .setCorrection(TypicalLEDStrip);
   FastLED.setMaxPowerInVoltsAndMilliamps(5, MAX_MILLIAMPS);
   FastLED.setBrightness(BRIGHTNESS);
-  random16_add_entropy(analogRead(A0));
+  random16_add_entropy(analogRead(A0));  // A0 is left unconnected
 
   orientationTest();
   FastLED.show();
@@ -232,12 +332,17 @@ void setup() {
 
   effectStart = millis();
   FastLED.clear();
+  if (TEXT_ONLY) {
+    for (uint8_t i = 0; i < NUM_EFFECTS; i++)  // start on the moving message
+      if (EFFECTS[i] == wanderMessage) current = i;
+  }
 }
 
 void loop() {
   uint32_t now = millis();
 
-  if (buttonPressed() || now - effectStart >= EFFECT_SECONDS * 1000UL) {
+  if (!TEXT_ONLY &&
+      (buttonPressed() || now - effectStart >= EFFECT_SECONDS * 1000UL)) {
     nextEffect();
   }
 

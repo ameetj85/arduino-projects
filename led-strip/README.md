@@ -1,25 +1,31 @@
 # 16 x 16 WS2812B LED panel
 
-An Arduino Uno R3 drives a 256-LED WS2812B pixel panel. It shows an orientation
+An Arduino Nano drives a 256-LED WS2812B pixel panel. It shows an orientation
 test at power-up, then cycles through five effects: rainbow, plasma, fire,
 green digital rain and scrolling text. Each effect runs for 20 seconds; the
 optional push button skips to the next one.
 
-## Why an Uno
+## Why a Nano
 
 The panel runs on 5 V, and WS2812B LEDs only reliably see a data signal as
-high when it is above about 0.7 × their supply voltage (3.5 V at 5 V). The Uno's
-ATmega328P has 5 V logic, so its data output drives the panel directly, with no
-level shifter. 3.3 V boards such as the ESP32 often work without one, but not
-reliably. An **Arduino Nano** (also 5 V) works the same way with the same pin
-numbers.
+high when it is above about 0.7 × their supply voltage (3.5 V at 5 V). The
+classic Nano's ATmega328P has 5 V logic, so its data output drives the panel
+directly, with no level shifter. 3.3 V boards often work without one, but not
+reliably. This includes the ESP32 and the newer **Nano ESP32**, **Nano 33**
+and **Nano RP2040** boards. Use a classic 5 V Nano (ATmega328P), either an
+original or a clone.
 
-The Uno has 2 KB of RAM; the 256 LEDs use 768 bytes of it. The sketch uses
-about 57 % of RAM and 27 % of flash.
+The Nano plugs straight into the breadboard, so every connection is a short
+jumper. An Arduino Uno runs the same sketch with the same pin numbers.
+
+The Nano has 2 KB of RAM; the 256 LEDs use 768 bytes of it. The sketch uses
+about 57 % of RAM and 29 % of flash.
 
 ## Parts
 
-- **Arduino Uno R3** (or a 5 V Nano) and a USB cable.
+- **Arduino Nano** (ATmega328P, 5 V) with its pin headers soldered on, and a
+  USB cable to match its port (Mini-USB on most Nanos; USB-C or Micro-USB on
+  some clones).
 - **WS2812B 16 x 16 panel**, 256 LEDs, 5 V. At its input end it usually has a
   3-pin connector (thin red 5V, green DIN, white GND) and a separate pair of
   thick power leads (red 5V, black or white GND).
@@ -46,26 +52,26 @@ about 57 % of RAM and 27 % of flash.
 
 The circuit has three separate jobs, and it helps to wire them in this order:
 
-1. **Ground.** Every part must share one ground (0 V reference). The Uno,
+1. **Ground.** Every part must share one ground (0 V reference). The Nano,
    the power supply, the panel and the button all connect to the
    breadboard's ground (−) rails. This is the most important connection:
-   WS2812B data is a voltage measured *against ground*, so if the Uno's
+   WS2812B data is a voltage measured *against ground*, so if the Nano's
    ground is not joined to the panel's, the panel sees random noise instead
    of data.
 2. **Panel power.** The supply feeds the panel directly through the
    screw-terminal DC jack and the panel's thick leads. This current (up to
-   several amps) never passes through the breadboard or the Uno: breadboard
-   contacts are rated for about 1 A, and the Uno can supply only about
+   several amps) never passes through the breadboard or the Nano: breadboard
+   contacts are rated for about 1 A, and the Nano can supply only about
    0.5 A from USB. The 1000 µF capacitor sits across the same two terminals
    and absorbs the surge when the supply is switched on and the sudden
    current changes when the LEDs change brightness.
-3. **Signals.** Two low-current wires leave the Uno: the **data** line (D6,
+3. **Signals.** Two low-current wires leave the Nano: the **data** line (D6,
    through the 330 Ω resistor, to the panel's DIN) and the **button** line
    (D2, through the button, to ground). The resistor damps ringing on the
    data wire and protects the first LED's input.
 
-The Uno itself is powered by its USB cable. Its 5 V and the supply's 5 V are
-never joined; only their grounds are.
+The Nano itself is powered by its USB cable. Its 5V pin and the supply's 5 V
+are never joined; only their grounds are.
 
 ### Breadboard basics
 
@@ -80,42 +86,66 @@ This circuit uses only the **− rails**; the + rails stay empty.
 A component leg and the wire that joins it must go in **different holes of
 the same connected column**, never in the same hole.
 
+### Placing the Nano
+
+The Nano straddles the center gap, so each pin gets its own column and the
+two rows of pins are not connected to each other.
+
+1. Hold the Nano with its **USB port pointing left**, toward column 1, and
+   its components facing up.
+2. Push it in so its pins sit in **columns 1 to 15**, one row of pins in
+   **row d** and the other in **row h**. Press gently and evenly along both
+   sides until the plastic strips of the headers rest on the breadboard.
+
+Each Nano pin is now joined to the free holes in its column: rows a–c for
+the top pins, rows i–j for the bottom pins. With the USB port on the left,
+the pins land like this:
+
+| Column | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Row d (top) | D12 | D11 | D10 | D9 | D8 | D7 | **D6** | D5 | D4 | D3 | **D2** | GND | RST | RX0 | TX1 |
+| Row h (bottom) | D13 | 3V3 | REF | A0 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | 5V | RST | **GND** | VIN |
+
+Check this against the labels printed next to the pins on your Nano. Some
+clones are laid out a little differently. Always follow the printed labels:
+if D6, D2 or GND lands in another column or row, move the matching jumper
+below to that pin's column, on the same side of the gap as the pin.
+
 ### Step by step
 
 Unplug the USB cable and the 5 V supply before you start.
 
 **Ground**
 
-1. Black jumper: Uno **GND** (the header pin next to pin 13) to the top −
-   rail, column 1.
-2. Black jumper: top − rail, column 29, to the bottom − rail, column 29. This
-   joins both ground rails.
+1. Black jumper: **j14** (Nano GND) to the bottom − rail, column 14.
+2. Black jumper: top − rail, column 29, to the bottom − rail, column 29,
+   around the right-hand end of the breadboard. This joins both ground rails.
 
 **Data line**
 
-3. 330 Ω resistor: one leg in **c8**, the other in **c12**. Resistors have
-   no polarity. Column 8 is now the Uno side of the resistor and column 12
+3. Green jumper: **a7** (Nano D6) to **a20**.
+4. 330 Ω resistor: one leg in **c20**, the other in **c24**. Resistors have
+   no polarity. Column 20 is now the Nano side of the resistor and column 24
    the panel side.
-4. Green jumper: Uno **D6** to **a8**.
-5. Panel 3-pin connector, **green DIN** wire to **a12**.
-6. Panel 3-pin connector, **white GND** wire to the top − rail, column 14.
+5. Panel 3-pin connector, **green DIN** wire to **a24**.
+6. Panel 3-pin connector, **white GND** wire to the top − rail, column 26.
    This ground runs alongside the data wire and gives the data signal a
    clean return path.
 7. Panel 3-pin connector, **thin red 5V** wire: leave it unconnected and
    tape over its end so it cannot touch anything. The panel is powered
-   through its thick leads instead, and this wire must never reach the Uno.
+   through its thick leads instead, and this wire must never reach the Nano.
 
 **Push button (optional)**
 
-8. Push the button across the center gap with its legs in **e21, e23, f21
-   and f23**. Each pair of legs that faces across the gap is always
-   connected; pressing the button joins column 21 to column 23.
-9. Blue jumper: Uno **D2** to **j21**.
-10. Black jumper: **j23** to the bottom − rail, column 23.
+8. Push the button across the center gap with its legs in **e17, e19, f17
+   and f19**. Each pair of legs that faces across the gap is always
+   connected; pressing the button joins column 17 to column 19.
+9. Blue jumper: **b11** (Nano D2) to **b17**.
+10. Black jumper: **j19** to the bottom − rail, column 19.
 
 The sketch turns on D2's internal pull-up resistor, so D2 reads HIGH until
 the button pulls it to ground. If the effects change every moment without
-the button being pressed, it is rotated 90°: turn it a quarter turn.
+the button being pressed, the button is rotated 90°: turn it a quarter turn.
 
 **Panel power**
 
@@ -126,8 +156,8 @@ the button being pressed, it is rotated 90°: turn it a quarter turn.
     capacitor's **short (−) leg** (the side with the stripe), and one end
     of a black jumper.
 14. Tighten both screws and tug each wire to check it is held.
-15. Plug the other end of that black jumper into the top − rail, column 27.
-    This joins the supply's ground to the Uno's ground.
+15. Plug the other end of that black jumper into the top − rail, column 28.
+    This joins the supply's ground to the Nano's ground.
 
 The capacitor is polarized: reversed, it can overheat and burst. Its stripe
 and short leg are − and go to the − terminal.
@@ -136,10 +166,11 @@ and short leg are − and go to the − terminal.
 
 - Check with a multimeter (continuity or resistance) that the DC jack's +
   and − terminals are **not** shorted.
-- Check that the Uno's GND, the DC jack's − terminal and the panel's white
-  GND wire all show continuity with each other.
+- Check that the Nano's GND pin, the DC jack's − terminal and the panel's
+  white GND wire all show continuity with each other.
 - Check that nothing connects the supply's + terminal to the breadboard or
-  the Uno.
+  the Nano, and that nothing else is plugged into column 12 or 15 on the
+  bottom half (the Nano's 5V and VIN pins).
 
 Then connect USB, upload the sketch (see [Software](#software)), and plug in
 the 5 V supply. Either can be connected first.
@@ -148,22 +179,23 @@ the 5 V supply. Either can be connected first.
 
 | Wire or part | From | To |
 |---|---|---|
-| Black jumper | Uno GND (by pin 13) | Top − rail, column 1 |
+| Arduino Nano | Top pins in d1–d15 (D12 … TX1) | Bottom pins in h1–h15 (D13 … VIN); USB end at column 1 |
+| Black jumper | j14 (Nano GND) | Bottom − rail, column 14 |
 | Black jumper | Top − rail, column 29 | Bottom − rail, column 29 |
-| 330 Ω resistor | c8 | c12 |
-| Green jumper | Uno D6 | a8 |
-| Panel DIN (green, thin) | Panel 3-pin input | a12 |
-| Panel GND (white, thin) | Panel 3-pin input | Top − rail, column 14 |
+| Green jumper | a7 (Nano D6) | a20 |
+| 330 Ω resistor | c20 | c24 |
+| Panel DIN (green, thin) | Panel 3-pin input | a24 |
+| Panel GND (white, thin) | Panel 3-pin input | Top − rail, column 26 |
 | Panel 5V (red, thin) | Panel 3-pin input | Not connected; tape over the end |
-| Push button | Legs in e21, e23, f21, f23 | Straddles the center gap |
-| Blue jumper | Uno D2 | j21 |
-| Black jumper | j23 | Bottom − rail, column 23 |
+| Push button | Legs in e17, e19, f17, f19 | Straddles the center gap |
+| Blue jumper | b11 (Nano D2) | b17 |
+| Black jumper | j19 | Bottom − rail, column 19 |
 | Panel 5V (thick red) | Panel input end | DC jack + terminal |
 | Panel GND (thick) | Panel input end | DC jack − terminal |
 | 1000 µF capacitor | + leg: DC jack + terminal | − leg (stripe): DC jack − terminal |
-| Black jumper | DC jack − terminal | Top − rail, column 27 |
+| Black jumper | DC jack − terminal | Top − rail, column 28 |
 | 5 V supply | Wall outlet | DC jack (barrel plug) |
-| USB cable | Computer or USB charger | Uno USB port |
+| USB cable | Computer or USB charger | Nano USB port |
 
 ### Notes on the panel
 
@@ -174,9 +206,9 @@ the 5 V supply. Either can be connected first.
   the + terminal and its white wire to the − terminal, run a black jumper
   from the − terminal to the rail as in step 15, and keep `MAX_MILLIAMPS`
   at 2000 or less: thin wires drop voltage at high current.
-- **Never power the panel from the Uno's 5V pin.**
+- **Never power the panel from the Nano's 5V pin.**
 
-Once the sketch is uploaded, the Uno can run without a computer: power its
+Once the sketch is uploaded, the Nano can run without a computer: power its
 USB port from a phone charger.
 
 ## Power
@@ -198,14 +230,20 @@ orange.
 
 1. In the Arduino IDE, open **Library Manager** and install **FastLED** by
    Daniel Garcia (tested with 3.10).
-2. Open `led-strip.ino`, choose **Tools > Board > Arduino Uno** and the correct
-   port, and upload. With arduino-cli:
+2. Open `led-strip.ino` and choose **Tools > Board > Arduino AVR Boards >
+   Arduino Nano** and the correct port.
+3. Choose **Tools > Processor**. Most clone Nanos, and genuine ones made
+   before 2018, need **ATmega328P (Old Bootloader)**; newer genuine Nanos use
+   **ATmega328P**. If the upload fails with `not in sync` or
+   `programmer is not responding`, switch to the other one.
+4. Upload. With arduino-cli:
 
    ```
-   arduino-cli compile -b arduino:avr:uno --upload -p COM3 .
+   arduino-cli compile -b arduino:avr:nano:cpu=atmega328old --upload -p COM3 .
    ```
 
-3. Plug in the 5 V supply. The panel shows the orientation test for four
+   Use `-b arduino:avr:nano` for the newer bootloader.
+5. Plug in the 5 V supply. The panel shows the orientation test for four
    seconds, then starts the effects.
 
 To change the scrolling text, edit `MESSAGE`. The font has capital letters,
@@ -236,12 +274,18 @@ example, red appears green), change `GRB` in `FastLED.addLeds` to `RGB`.
 
 ## Troubleshooting
 
-- **Nothing lights up:** check the ground chain (Uno GND, − rails, DC jack
-  − terminal), that the data wire goes to the panel's input end, that the
-  resistor is in c8 and c12, and that the green jumper is on D6.
+- **No port appears when the Nano is plugged in:** most clones use a CH340
+  USB chip; install its driver (search for "CH340 driver"). Also try another
+  cable: some USB cables carry only power.
+- **Upload fails with `not in sync`:** change **Tools > Processor** between
+  ATmega328P and ATmega328P (Old Bootloader).
+- **Nothing lights up:** check the ground chain (Nano GND at j14, both −
+  rails and the bridge at column 29, DC jack − terminal). Check that the
+  data wire goes to the panel's input end, that the resistor is in c20 and
+  c24, and that the green jumper runs from column 7 (D6) to column 20.
 - **Random flickering or wrong colors:** shorten the data wire, check the
   330 Ω resistor and shared ground, and lower `BRIGHTNESS`.
 - **The far end of the panel is dim or orange-tinted:** voltage drop; use
   thicker power wires or also connect power at the output end.
-- **The Uno resets when the panel gets bright:** the supply is too weak;
+- **The Nano resets when the panel gets bright:** the supply is too weak;
   lower `MAX_MILLIAMPS` or use a larger supply.
