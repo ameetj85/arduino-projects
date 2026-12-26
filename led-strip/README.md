@@ -1,9 +1,13 @@
 # 16 x 16 WS2812B LED panel
 
 An Arduino Nano drives a 256-LED WS2812B pixel panel. It shows an orientation
-test at power-up, then cycles through five effects: rainbow, plasma, fire,
-green digital rain and scrolling text. Each effect runs for 20 seconds; the
-optional push button skips to the next one.
+test at power-up, then a digital clock: the time in amber (12-hour, with no
+AM/PM mark), a red bar that fills up once a minute, and the date in blue as
+month-day. A DS3231 module keeps the time.
+
+The sketch can also show a round analog clock or a moving message, or cycle
+through six effects: rainbow, plasma, fire, green digital rain, scrolling
+text and the moving message. See [Choosing what it shows](#choosing-what-it-shows).
 
 ## Why a Nano
 
@@ -18,8 +22,8 @@ original or a clone.
 The Nano plugs straight into the breadboard, so every connection is a short
 jumper. An Arduino Uno runs the same sketch with the same pin numbers.
 
-The Nano has 2 KB of RAM; the 256 LEDs use 768 bytes of it. The sketch uses
-about 57 % of RAM and 29 % of flash.
+The Nano has 2 KB of RAM; the 256 LEDs use 768 bytes of it. The clock
+uses about 66 % of RAM and 50 % of flash.
 
 ## Parts
 
@@ -39,7 +43,10 @@ about 57 % of RAM and 29 % of flash.
 - **330 Ω resistor** (orange, orange, brown, gold).
 - **1000 µF electrolytic capacitor**, rated 6.3 V or more (10 V or 16 V is
   fine).
-- Optional **6 mm 4-leg tactile push button**.
+- **DS3231 real-time clock module** (such as the ZS-042) with its backup
+  cell, and four male-to-female jumper wires. The clock runs without it, but
+  then loses the time whenever the Nano restarts.
+- Optional **6 mm 4-leg tactile push button**, used only by the effects.
 - Male-to-male jumper wires (green, blue and black are used in the drawing),
   and male jumpers or a matching 3-pin JST SM pigtail for the panel's
   connector.
@@ -65,10 +72,12 @@ The circuit has three separate jobs, and it helps to wire them in this order:
    0.5 A from USB. The 1000 µF capacitor sits across the same two terminals
    and absorbs the surge when the supply is switched on and the sudden
    current changes when the LEDs change brightness.
-3. **Signals.** Two low-current wires leave the Nano: the **data** line (D6,
+3. **Signals.** Two low-current signals leave the Nano: the **data** line (D6,
    through the 330 Ω resistor, to the panel's DIN) and the **button** line
    (D2, through the button, to ground). The resistor damps ringing on the
-   data wire and protects the first LED's input.
+   data wire and protects the first LED's input. The DS3231 clock module adds
+   two I²C wires, SDA (A4) and SCL (A5), and takes its power from the Nano's
+   5V pin, since it needs only a few milliamps.
 
 The Nano itself is powered by its USB cable. Its 5V pin and the supply's 5 V
 are never joined; only their grounds are.
@@ -147,6 +156,20 @@ The sketch turns on D2's internal pull-up resistor, so D2 reads HIGH until
 the button pulls it to ground. If the effects change every moment without
 the button being pressed, the button is rotated 90°: turn it a quarter turn.
 
+**DS3231 clock module**
+
+Use four male-to-female jumpers from the module's pins to the bottom half of
+the breadboard. Go by the names printed on the module; the pin order varies.
+
+| DS3231 pin | Nano pin | Breadboard hole |
+|---|---|---|
+| SDA | A4 | j8 |
+| SCL | A5 | j9 |
+| VCC | 5V | j12 |
+| GND | GND | i14 |
+
+Leave the module's other pins (SQW, 32K) unconnected.
+
 **Panel power**
 
 11. Loosen both screws on the DC jack adapter.
@@ -169,8 +192,8 @@ and short leg are − and go to the − terminal.
 - Check that the Nano's GND pin, the DC jack's − terminal and the panel's
   white GND wire all show continuity with each other.
 - Check that nothing connects the supply's + terminal to the breadboard or
-  the Nano, and that nothing else is plugged into column 12 or 15 on the
-  bottom half (the Nano's 5V and VIN pins).
+  the Nano. On the bottom half, only the DS3231's VCC wire may be in
+  column 12 (the Nano's 5V pin), and column 15 (VIN) must be empty.
 
 Then connect USB, upload the sketch (see [Software](#software)), and plug in
 the 5 V supply. Either can be connected first.
@@ -196,6 +219,10 @@ the 5 V supply. Either can be connected first.
 | Black jumper | DC jack − terminal | Top − rail, column 28 |
 | 5 V supply | Wall outlet | DC jack (barrel plug) |
 | USB cable | Computer or USB charger | Nano USB port |
+| DS3231 SDA | DS3231 SDA pin | j8 (Nano A4) |
+| DS3231 SCL | DS3231 SCL pin | j9 (Nano A5) |
+| DS3231 VCC | DS3231 VCC pin | j12 (Nano 5V) |
+| DS3231 GND | DS3231 GND pin | i14 (Nano GND) |
 
 ### Notes on the panel
 
@@ -229,7 +256,8 @@ orange.
 ## Software
 
 1. In the Arduino IDE, open **Library Manager** and install **FastLED** by
-   Daniel Garcia (tested with 3.10).
+   Daniel Garcia (tested with 3.10) and **RTClib** by Adafruit (tested with
+   2.1). Accept the prompt to install Adafruit BusIO too.
 2. Open `led-strip.ino` and choose **Tools > Board > Arduino AVR Boards >
    Arduino Nano** and the correct port.
 3. Choose **Tools > Processor**. Most clone Nanos, and genuine ones made
@@ -244,7 +272,37 @@ orange.
 
    Use `-b arduino:avr:nano` for the newer bootloader.
 5. Plug in the 5 V supply. The panel shows the orientation test for four
-   seconds, then starts the effects.
+   seconds, then the clock.
+
+## Setting the clock
+
+- **Automatic:** if the DS3231 is new or its cell is flat, the clock is set
+  from the time the sketch was compiled, so it starts several seconds slow.
+- **Manual:** open the Serial Monitor at 9600 baud with the "Newline" line
+  ending, wait for the orientation test to finish, and send the local time:
+
+  ```
+  SET 2026-12-26 15:30:00
+  ```
+
+The DS3231 stores UTC and the clock shows US Eastern time, with daylight
+saving handled automatically. For another zone, change `STD_OFFSET_SEC` and
+`USE_DST` (US daylight saving rules).
+
+**Without a DS3231**, the clock starts from the compile time at every
+power-up or reset, so it is wrong after any restart until you send `SET`. It
+can also drift by minutes a day, because the Nano's own timer is not accurate.
+
+## Choosing what it shows
+
+Set `SHOW` at the top of the sketch and upload again:
+
+| Value | Shows |
+|---|---|
+| `SHOW_DIGITAL` | The time and date in digits |
+| `SHOW_ANALOG` | A round clock with hands and a red dot for the seconds |
+| `SHOW_MESSAGE` | Only the moving message (`ART`) |
+| `SHOW_EFFECTS` | All six effects, 20 seconds each; the button skips ahead |
 
 To change the scrolling text, edit `MESSAGE`. The font has capital letters,
 digits and common punctuation; lower-case letters appear as capitals.
@@ -279,6 +337,10 @@ example, red appears green), change `GRB` in `FastLED.addLeds` to `RGB`.
   cable: some USB cables carry only power.
 - **Upload fails with `not in sync`:** change **Tools > Processor** between
   ATmega328P and ATmega328P (Old Bootloader).
+- **The clock shows the wrong time after a restart:** the Serial Monitor
+  (9600 baud) says `No DS3231 found` if the module is not detected; check
+  SDA to A4, SCL to A5, 5V and GND. If it says the module had lost power,
+  replace its cell. Then send `SET`.
 - **Nothing lights up:** check the ground chain (Nano GND at j14, both −
   rails and the bridge at column 29, DC jack − terminal). Check that the
   data wire goes to the panel's input end, that the resistor is in c20 and

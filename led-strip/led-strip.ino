@@ -1,21 +1,29 @@
-// 16 x 16 WS2812B LED panel demo for an Arduino Nano (ATmega328P, 5 V)
+// 16 x 16 WS2812B LED panel for an Arduino Nano (ATmega328P, 5 V)
 //
-// Shows an orientation test at power-up, then shows "I LOVE YOU LOLO" in a
-// tiny font that fits the whole panel. The message pauses, then slides off
-// in a random direction (sideways, up/down or diagonally) while a new copy
-// slides in, over and over (TEXT_ONLY = true).
+// Shows an orientation test at power-up, then a digital clock in US Eastern
+// time: the time (12-hour) in amber, a red bar that fills up once a minute,
+// and the date (month-day) in blue.
 //
-// With TEXT_ONLY = false it cycles through six effects instead: rainbow,
-// plasma, fire, digital rain, large scrolling text and the moving message.
-// Each effect runs for EFFECT_SECONDS; a push button on D2 skips to the
-// next one.
+// The time comes from a DS3231 real-time clock module on A4/A5. Without the
+// module the clock starts from the time the sketch was compiled, so it is
+// only right just after an upload, and it drifts. To set the time, open the
+// Serial Monitor at 9600 baud with "Newline" line ending and send local time:
+//     SET 2026-12-26 15:30:00
 //
-// Library: FastLED (Library Manager -> "FastLED" by Daniel Garcia).
+// Change SHOW below to get a round analog clock, the moving message or the
+// six effects instead
+// (rainbow, plasma, fire, digital rain, large scrolling text and the moving
+// message). Each effect runs for EFFECT_SECONDS; a push button on D2 skips
+// to the next one.
+//
+// Libraries (Library Manager): "FastLED" by Daniel Garcia, and "RTClib" by
+//          Adafruit (also install its dependency, Adafruit BusIO).
 // Board:   Tools > Board > Arduino Nano. Most clone Nanos also need
 //          Tools > Processor > "ATmega328P (Old Bootloader)" to upload.
 // Wiring:  see wiring.svg and README.md in this folder.
 
 #include <FastLED.h>
+#include <RTClib.h>
 
 // ---------------------------------------------------------------- settings --
 constexpr uint8_t  DATA_PIN   = 6;    // Nano D6, through a 330 ohm resistor to DIN
@@ -30,6 +38,20 @@ constexpr uint16_t NUM_LEDS = WIDTH * HEIGHT;
 // Keep this at or below about 80 % of your 5 V supply's rating.
 constexpr uint8_t  BRIGHTNESS    = 60;    // 0-255; 60 is already bright indoors
 constexpr uint32_t MAX_MILLIAMPS = 3000;  // for a 5 V 4 A supply
+
+// What the panel shows after the power-up test.
+enum ShowMode : uint8_t {
+  SHOW_DIGITAL,  // the time and date in digits
+  SHOW_ANALOG,   // a round clock with hands
+  SHOW_MESSAGE,  // only the moving message (ART)
+  SHOW_EFFECTS,  // cycle through all six effects
+};
+constexpr ShowMode SHOW = SHOW_DIGITAL;
+constexpr bool SHOW_ANY_CLOCK = SHOW == SHOW_DIGITAL || SHOW == SHOW_ANALOG;
+
+// Time zone. The DS3231 keeps UTC; the clock shows local time.
+constexpr int32_t STD_OFFSET_SEC = -5 * 3600L;  // Eastern standard time
+constexpr bool    USE_DST        = true;        // US daylight saving rules
 
 constexpr uint8_t EFFECT_SECONDS = 20;
 
@@ -60,10 +82,6 @@ const char ART[16][17] PROGMEM = {
   ".4..4.4.4..4.4..",
   ".44.444.44.444..",
 };
-
-// true: show only the moving message (ART) and skip the other effects.
-// false: cycle through all six effects.
-constexpr bool TEXT_ONLY = true;
 
 constexpr uint16_t ART_PAUSE_MS = 1500;  // how long the whole message rests
 constexpr uint8_t  ART_GAP      = 4;     // blank pixels between copies
@@ -292,6 +310,202 @@ const Effect   EFFECTS[]  = { rainbow, plasma, fire, digitalRain, scrollText, wa
 const uint8_t  FRAME_MS[] = { 20,      20,     30,   70,          60,         70 };
 constexpr uint8_t NUM_EFFECTS = sizeof(EFFECTS) / sizeof(EFFECTS[0]);
 
+// ------------------------------------------------------------------ clock --
+RTC_DS3231 rtc;                // battery-backed module on A4 (SDA), A5 (SCL)
+RTC_Millis softClock;          // fallback that counts millis()
+bool       rtcFound = false;
+uint8_t    lastSecond = 255;   // 255 forces a redraw
+
+// Day of the month of the n-th Sunday.
+uint8_t nthSunday(uint16_t year, uint8_t month, uint8_t n) {
+  uint8_t dow = DateTime(year, month, 1).dayOfTheWeek();  // 0 = Sunday
+  return 1 + (7 - dow) % 7 + (n - 1) * 7;
+}
+
+// US rules: DST runs from the 2nd Sunday in March to the 1st Sunday in
+// November, changing at 2:00 local time.
+bool isDst(const DateTime &utc) {
+  if (!USE_DST) return false;
+  uint16_t y = utc.year();
+  uint32_t t = utc.unixtime();
+  uint32_t start = DateTime(y, 3, nthSunday(y, 3, 2), 2, 0, 0).unixtime()
+                 - STD_OFFSET_SEC;
+  uint32_t end   = DateTime(y, 11, nthSunday(y, 11, 1), 1, 0, 0).unixtime()
+                 - STD_OFFSET_SEC;   // 2:00 daylight time is 1:00 standard
+  return t >= start && t < end;
+}
+
+DateTime utcToLocal(const DateTime &utc) {
+  return DateTime(utc.unixtime() + STD_OFFSET_SEC + (isDst(utc) ? 3600L : 0L));
+}
+
+DateTime localToUtc(const DateTime &local) {
+  DateTime utc(local.unixtime() - STD_OFFSET_SEC);  // assume standard time
+  DateTime utcIfDst(utc.unixtime() - 3600L);        // assume daylight time
+  return isDst(utcIfDst) ? utcIfDst : utc;
+}
+
+void setClock(const DateTime &local) {
+  DateTime utc = localToUtc(local);
+  if (rtcFound) rtc.adjust(utc);
+  else          softClock.adjust(utc);
+  lastSecond = 255;
+}
+
+// Handles "SET YYYY-MM-DD HH:MM:SS" (24-hour local time) from the Serial Monitor.
+void handleSerial() {
+  static char    buf[32];
+  static uint8_t len = 0;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c != '\n' && c != '\r') {
+      if (len < sizeof(buf) - 1) buf[len++] = c;
+      continue;
+    }
+    if (len == 0) continue;
+    buf[len] = '\0';
+    len = 0;
+    int y, mo, d, h, mi, s;
+    if (sscanf_P(buf, PSTR("SET %d-%d-%d %d:%d:%d"), &y, &mo, &d, &h, &mi, &s) == 6 &&
+        y >= 2000 && y <= 2099 && h >= 0 && h <= 23 && mi >= 0 && mi <= 59 &&
+        s >= 0 && s <= 59 && DateTime(y, mo, d, h, mi, s).isValid()) {
+      setClock(DateTime(y, mo, d, h, mi, s));
+      Serial.println(F("Clock set."));
+    } else {
+      Serial.println(F("Usage: SET YYYY-MM-DD HH:MM:SS   (24-hour local time)"));
+    }
+  }
+}
+
+void clockSetup() {
+  Serial.begin(9600);
+  DateTime compiled(F(__DATE__), F(__TIME__));  // the computer's local time
+  rtcFound = rtc.begin();
+  if (!rtcFound) {
+    softClock.begin(localToUtc(compiled));
+    Serial.println(F("No DS3231 found: starting from the compile time."));
+  } else if (rtc.lostPower()) {
+    setClock(compiled);
+    Serial.println(F("DS3231 had lost power: set from the compile time."));
+  }
+  Serial.println(F("Send SET YYYY-MM-DD HH:MM:SS to set the clock."));
+}
+
+// The analog clock is 15 pixels across, so it has a true center pixel and its hands
+// can be one pixel wide. The right column and bottom row stay dark.
+constexpr uint8_t CENTER = 7;
+
+const CRGB HOUR_COLOR   (255, 120, 10);
+const CRGB MINUTE_COLOR (40, 150, 190);
+const CRGB SECOND_COLOR (255, 20, 20);
+const CRGB QUARTER_COLOR(150, 110, 50);  // dots at 12, 3, 6 and 9
+const CRGB MARK_COLOR   (26, 26, 60);    // the other hour dots
+const CRGB HUB_COLOR    (200, 200, 200);
+
+// Draws a line one pixel wide from the center. turn is 0-1 clockwise from
+// 12 o'clock.
+void drawHand(float turn, float length, const CRGB &color) {
+  float ux = sin(turn * TWO_PI), uy = -cos(turn * TWO_PI);
+  float longest = max(fabs(ux), fabs(uy));
+  uint8_t steps = lround(length * longest);
+  for (uint8_t i = 1; i <= steps; i++)
+    setPixel(CENTER + lround(i * ux / longest), CENTER + lround(i * uy / longest),
+             color);
+}
+
+// Draws a dot on the edge of the clock.
+void drawEdgeDot(float turn, const CRGB &color) {
+  setPixel(CENTER + lround(7 * sin(turn * TWO_PI)),
+           CENTER - lround(7 * cos(turn * TWO_PI)), color);
+}
+
+// Twelve hour dots, with 12, 3, 6 and 9 in a warmer, brighter color.
+void drawFace() {
+  FastLED.clear();
+  for (uint8_t h = 0; h < 12; h++)
+    drawEdgeDot(h / 12.0f, h % 3 == 0 ? QUARTER_COLOR : MARK_COLOR);
+}
+
+void drawAnalog(const DateTime &t) {
+  float minutes = t.minute() + t.second() / 60.0f;
+  float hours   = t.hour() % 12 + minutes / 60.0f;
+  drawFace();
+  drawEdgeDot(t.second() / 60.0f, SECOND_COLOR);
+  drawHand(minutes / 60, 5.4f, MINUTE_COLOR);
+  drawHand(hours / 12,   3.4f, HOUR_COLOR);
+  setPixel(CENTER, CENTER, HUB_COLOR);
+}
+
+const CRGB TIME_COLOR    (255, 120, 10);
+const CRGB DATE_COLOR    (40, 150, 190);
+const CRGB COLON_COLOR   (120, 56, 5);
+const CRGB DASH_COLOR    (20, 75, 95);
+const CRGB BAR_COLOR     (200, 16, 16);
+const CRGB BAR_BACK_COLOR(24, 5, 5);
+
+// Digits 0-9, 3 x 5 pixels. One value per row, top to bottom; bit 2 = left.
+// 1 is a plain bar, to match the one-pixel-wide leading 1 in drawPair().
+const uint8_t DIGITS[10][5] PROGMEM = {
+  {7, 5, 5, 5, 7}, {2, 2, 2, 2, 2}, {7, 1, 7, 4, 7}, {7, 1, 7, 1, 7},
+  {5, 5, 7, 1, 1}, {7, 4, 7, 1, 7}, {7, 4, 7, 5, 7}, {7, 1, 1, 1, 1},
+  {7, 5, 7, 5, 7}, {7, 5, 7, 1, 7},
+};
+
+// Draws a digit 5 pixels high, or 7 if tall (rows 1 and 3 are doubled).
+void drawDigit(uint8_t digit, uint8_t x0, uint8_t y0, bool tall, const CRGB &color) {
+  for (uint8_t y = 0; y < (tall ? 7 : 5); y++) {
+    uint8_t row  = tall ? (y * 2 + 1) / 3 : y;  // 0 1 1 2 3 3 4
+    uint8_t bits = pgm_read_byte(&DIGITS[digit][row]);
+    for (uint8_t x = 0; x < 3; x++)
+      if (bits & (4 >> x)) setPixel(x0 + x, y0 + y, color);
+  }
+}
+
+// The digital clock is 15 columns wide. LEFT is its first column: 0 or 1.
+constexpr uint8_t LEFT = 1;
+
+// Draws two numbers across those 15 columns, with a gap for a separator. The first is at most 12, so its leading 1 is one pixel wide.
+void drawPair(uint8_t first, uint8_t second, uint8_t y0, bool tall, const CRGB &color) {
+  if (first >= 10)
+    for (uint8_t y = 0; y < (tall ? 7 : 5); y++) setPixel(LEFT, y0 + y, color);
+  drawDigit(first % 10,  LEFT + 2,  y0, tall, color);
+  drawDigit(second / 10, LEFT + 8,  y0, tall, color);
+  drawDigit(second % 10, LEFT + 12, y0, tall, color);
+}
+
+void drawDigital(const DateTime &t) {
+  FastLED.clear();
+  uint8_t hour = t.hour() % 12;
+  drawPair(hour ? hour : 12, t.minute(), 0, true, TIME_COLOR);
+  if (t.second() % 2 == 0) {  // the colon blinks
+    setPixel(LEFT + 6, 2, COLON_COLOR);
+    setPixel(LEFT + 6, 4, COLON_COLOR);
+  }
+  // Seconds bar: one more pixel every 4 seconds.
+  for (uint8_t x = 0; x < 15; x++)
+    setPixel(LEFT + x, 8, x <= t.second() / 4 ? BAR_COLOR : BAR_BACK_COLOR);
+
+  drawPair(t.month(), t.day(), 11, false, DATE_COLOR);
+  setPixel(LEFT + 6, 13, DASH_COLOR);
+}
+
+// Redraws the clock once per second.
+void clockLoop() {
+  static uint32_t lastPoll = 0;
+  handleSerial();
+  if (millis() - lastPoll < 50) return;
+  lastPoll = millis();
+
+  DateTime utc = rtcFound ? rtc.now() : softClock.now();
+  if (utc.second() == lastSecond) return;
+  lastSecond = utc.second();
+
+  DateTime t = utcToLocal(utc);
+  if (SHOW == SHOW_DIGITAL) drawDigital(t);
+  else                      drawAnalog(t);
+  FastLED.show();
+}
+
 // ------------------------------------------------------------ main code --
 uint8_t  current     = 0;
 uint32_t effectStart = 0;
@@ -332,16 +546,19 @@ void setup() {
 
   effectStart = millis();
   FastLED.clear();
-  if (TEXT_ONLY) {
+  if (SHOW_ANY_CLOCK) clockSetup();
+  if (SHOW == SHOW_MESSAGE) {
     for (uint8_t i = 0; i < NUM_EFFECTS; i++)  // start on the moving message
       if (EFFECTS[i] == wanderMessage) current = i;
   }
 }
 
 void loop() {
+  if (SHOW_ANY_CLOCK) { clockLoop(); return; }
+
   uint32_t now = millis();
 
-  if (!TEXT_ONLY &&
+  if (SHOW == SHOW_EFFECTS &&
       (buttonPressed() || now - effectStart >= EFFECT_SECONDS * 1000UL)) {
     nextEffect();
   }
