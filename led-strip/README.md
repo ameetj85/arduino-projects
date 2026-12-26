@@ -1,12 +1,13 @@
 # 16 x 16 WS2812B LED panel
 
 An Arduino Nano drives a 256-LED WS2812B pixel panel. It shows an orientation
-test at power-up, then a round analog clock with hour (amber) and minute (blue)
-hands and a red dot that circles the edge to show the seconds. A DS3231 module keeps the time.
+test at power-up, then a digital clock: the time in amber (12-hour, with no
+AM/PM mark), a red bar that fills up once a minute, and the date in blue as
+month-day. A DS3231 module keeps the time.
 
-The sketch can also show a moving message, or cycle through six effects:
-rainbow, plasma, fire, green digital rain, scrolling text and the moving
-message. See [Choosing what it shows](#choosing-what-it-shows).
+The sketch can also show a round analog clock or a moving message, or cycle
+through six effects: rainbow, plasma, fire, green digital rain, scrolling
+text and the moving message. See [Choosing what it shows](#choosing-what-it-shows).
 
 ## Why a Nano
 
@@ -22,7 +23,7 @@ The Nano plugs straight into the breadboard, so every connection is a short
 jumper. An Arduino Uno runs the same sketch with the same pin numbers.
 
 The Nano has 2 KB of RAM; the 256 LEDs use 768 bytes of it. The clock
-uses about 66 % of RAM and 55 % of flash.
+uses about 66 % of RAM and 50 % of flash.
 
 ## Parts
 
@@ -298,7 +299,8 @@ Set `SHOW` at the top of the sketch and upload again:
 
 | Value | Shows |
 |---|---|
-| `SHOW_CLOCK` | The analog clock |
+| `SHOW_DIGITAL` | The time and date in digits |
+| `SHOW_ANALOG` | A round clock with hands and a red dot for the seconds |
 | `SHOW_MESSAGE` | Only the moving message (`ART`) |
 | `SHOW_EFFECTS` | All six effects, 20 seconds each; the button skips ahead |
 
